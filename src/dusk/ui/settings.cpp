@@ -1301,6 +1301,8 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             tr_str("settings.gameplay.hud_margin_help"),
             0, 100, 10,
             [] { return getSettings().game.minimalHUD.getValue(); });
+        addSpeedrunDisabledOption(tr_str("settings.gameplay.increased_draw_distance"), getSettings().game.noActorDistanceCull,
+            tr_str("settings.gameplay.increased_draw_distance_help"));
         addOption(tr_str("settings.gameplay.restore_wii_glitches"), getSettings().game.restoreWiiGlitches,
             tr_str("settings.gameplay.restore_wii_glitches_help"));
         addOption(tr_str("settings.gameplay.rotating_link_doll"), getSettings().game.enableLinkDollRotation,

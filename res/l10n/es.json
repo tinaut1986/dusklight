@@ -962,7 +962,9 @@
       "show_rta": "Mostrar RTA",
       "show_rta_help": "Muestra el cronómetro RTA. El IGT siempre es visible.",
       "hud_margin": "Margen del HUD",
-      "hud_margin_help": "Distancia entre el HUD de la partida (corazones, botones, minimapa, rupias) y los bordes de la pantalla. El 100 % es el margen original, pensado para las teles antiguas que recortaban los bordes; con menos se acerca a los bordes."
+      "hud_margin_help": "Distancia entre el HUD de la partida (corazones, botones, minimapa, rupias) y los bordes de la pantalla. El 100 % es el margen original, pensado para las teles antiguas que recortaban los bordes; con menos se acerca a los bordes.",
+      "increased_draw_distance": "Mayor distancia de dibujado",
+      "increased_draw_distance_help": "Mantiene visibles los objetos lejanos para que no aparezcan de golpe."
     },
     "cheats": {
       "infinite_hearts": "Corazones infinitos",

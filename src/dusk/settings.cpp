@@ -79,6 +79,7 @@ UserSettings g_userSettings = {
         // build they do not ship. Users can still turn it on in Interface settings.
         .enableDiscordPresence {"game.enableDiscordPresence", false},
         .menuScalingMode {"game.menuScalingMode", MenuScaling::Wii},
+        .noActorDistanceCull {"game.noActorDistanceCull", false},
 
         // Graphics
         .bloomMode {"game.bloomMode", BloomMode::Dusk},
@@ -326,6 +327,7 @@ void registerSettings() {
     // Re-lay out the HUD at once (same path as a window resize).
     Register(g_userSettings.game.hudMargin,
         [](const float&, const float&) { dMeter2Info_onWide2D(); });
+    Register(g_userSettings.game.noActorDistanceCull);
     Register(g_userSettings.game.pauseOnFocusLost,
         [](const bool& value, const bool&) { aurora_set_pause_on_focus_lost(value); });
     Register(g_userSettings.game.enableDiscordPresence);
