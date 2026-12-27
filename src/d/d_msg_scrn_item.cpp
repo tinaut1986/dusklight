@@ -3,6 +3,9 @@
 //
 
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/ui_size.hpp"
+#endif
 
 #include "d/d_msg_scrn_item.h"
 #include "d/d_msg_scrn_light.h"
@@ -301,6 +304,8 @@ dMsgScrnItem_c::dMsgScrnItem_c(u8 param_1, u8 param_2, JKRExpHeap* param_3) {
             ((J2DTextBox*)mpTmr_c[i]->getPanePtr())->setFont(mDoExt_getMesgFont());
         }
     }
+    IF_DUSK(applyTextScale(false));
+    IF_DUSK(field_0x4c = kScalesWithDialogs);
     ((J2DTextBox*)mpTm_c[0]->getPanePtr())->getFontSize(mFontSize);
     mTBoxWidth = mpTm_c[0]->getSizeX();
     mTBoxHeight = mpTm_c[0]->getSizeY();
@@ -470,6 +475,13 @@ void dMsgScrnItem_c::exec() {
 void dMsgScrnItem_c::drawSelf() {
     J2DGrafContext* grafContext = dComIfGp_getCurrentGrafPort();
     grafContext->setup2D();
+#if TARGET_PC
+    {
+    // The letters, their glow and the icons among them, towards the middle of the box.
+    const dusk::ui_size::ScaledPort scaled(
+        J2DTextBox::textScale(), mpTm_c[0]->getGlobalPosX() + mpTm_c[0]->getSizeX() * 0.5f,
+        mpTm_c[0]->getGlobalPosY() + mpTm_c[0]->getSizeY() * 0.5f);
+#endif
     s16* pLen = (short*)((u8*)mCharInfoPtr + 0x1068);
     if (*pLen > 0) {
         f32 dVar12 = mpTm_c[0]->getAlphaRate();
@@ -495,6 +507,7 @@ void dMsgScrnItem_c::drawSelf() {
     }
 
     mpTxScreen->draw(0.0f, 0.0f, grafContext);
+    IF_DUSK(})
     mpSelect_c->draw(0.0f, 0.0f);
     mpArrow_c->draw();
 

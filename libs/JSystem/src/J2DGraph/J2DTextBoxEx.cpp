@@ -108,6 +108,7 @@ void J2DTextBoxEx::drawSelf(f32 param_0, f32 param_1, Mtx* p_mtx) {
     if (mMaterial != NULL) {
         mMaterial->setGX();
         MTXConcat(*p_mtx, mGlobalMtx, m);
+        IF_DUSK(scaleDrawnText(m, param_0 + mBounds.i.x, param_1 + mBounds.i.y));
 
         GXLoadPosMtxImm(m, GX_PNMTX0);
         GXClearVtxDesc();

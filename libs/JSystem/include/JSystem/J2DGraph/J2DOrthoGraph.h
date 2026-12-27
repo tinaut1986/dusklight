@@ -23,6 +23,9 @@ public:
     f32 getHeightPower() { return mBounds.getHeight() / mOrtho.getHeight(); }
 
     const JGeometry::TBox2<f32>* getOrtho() const { return &mOrtho; }
+#if TARGET_PC
+    void setOrthoBounds(const JGeometry::TBox2<f32>& bounds) { mOrtho = bounds; }
+#endif
     void setOrtho(f32 x, f32 y, f32 width, f32 height, f32 far, f32 near) {
         setOrtho(JGeometry::TBox2<f32>(x, y, x + width, y + height), far, near);
     }

@@ -59,6 +59,7 @@ public:
 
 #if TARGET_PC
     void presentAnims();
+    void drawScaled(J2DGrafContext* i_graf);
 #endif
     virtual void draw();
     virtual ~dDlst_TimerScrnDraw_c();

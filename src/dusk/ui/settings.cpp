@@ -1302,6 +1302,14 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
             tr_str("settings.gameplay.hud_scale_help"),
             50, 200, 5,
             [] { return getSettings().game.minimalHUD.getValue(); });
+        config_percent_select(leftPane, rightPane, getSettings().game.dialogScale,
+            tr_str("settings.gameplay.dialog_scale"),
+            tr_str("settings.gameplay.dialog_scale_help"),
+            50, 100, 5);
+        config_percent_select(leftPane, rightPane, getSettings().game.textScale,
+            tr_str("settings.gameplay.text_scale"),
+            tr_str("settings.gameplay.text_scale_help"),
+            50, 100, 5);
         config_percent_select(leftPane, rightPane, getSettings().game.hudMargin,
             tr_str("settings.gameplay.hud_margin"),
             tr_str("settings.gameplay.hud_margin_help"),

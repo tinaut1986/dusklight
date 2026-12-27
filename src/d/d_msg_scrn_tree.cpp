@@ -1,4 +1,7 @@
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/ui_size.hpp"
+#endif
 
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
 #include "JSystem/J2DGraph/J2DGrafContext.h"
@@ -153,6 +156,7 @@ dMsgScrnTree_c::dMsgScrnTree_c(JUTFont* param_0, JKRExpHeap* param_1) {
     mpScreen->search(MULTI_CHAR('n_e4line'))->show();
 #endif
 
+    IF_DUSK(applyTextScale(false));  // its arrows would not fit; the whole sign shrinks
     ((J2DTextBox*)mpTm_c[0]->getPanePtr())->getFontSize(mFontSize);
     mTBoxWidth = mpTm_c[0]->getSizeX();
     mTBoxHeight = mpTm_c[0]->getSizeY();
@@ -265,6 +269,15 @@ void dMsgScrnTree_c::draw() {
 #endif
     J2DGrafContext* grafContext = dComIfGp_getCurrentGrafPort();
     grafContext->setup2D();
+#if TARGET_PC
+    const f32 scale = dusk::ui_size::dialog();
+    if (scale != 1.0f) {
+        // The backdrop goes on covering the whole screen.
+        field_0xc4->getPanePtr()->setBasePosition(J2DBasePosition_4);
+        field_0xc4->getPanePtr()->scale(std::max(mDoGph_gInf_c::hudAspectScaleUp, 1.0f) / scale, 1.0f / scale);
+    }
+    const dusk::ui_size::ScaledPort scaled(scale, FB_WIDTH_BASE * 0.5f, FB_HEIGHT_BASE * 0.5f);
+#endif
     mpScreen->draw(0.0f, 0.0f, grafContext);
     mpOutFont->draw(NULL, 0.0f, 0.0f, 1.0f);
 }

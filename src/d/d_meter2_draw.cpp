@@ -69,6 +69,16 @@ void dAnchorHudScale(CPaneMgr* i_pane, HudCorner i_corner, f32* io_x, f32* io_y,
     *io_x += dirX * i_pane->getInitSizeX() * half * i_pull;
     *io_y += dirY * i_pane->getInitSizeY() * half;
 }
+
+// Fork: these boxes end past the edge of the screen, and what is next to it (R1 and the item on B, the
+// first heart) would leave it as they shrink. How much of the box to pull so that the edge stays put.
+f32 dEdgePull(CPaneMgr* i_pane, HudCorner i_corner, f32 i_x, f32 i_max = 1.0f) {
+    const f32 center = i_pane->getInitGlobalCenterPosX() + i_x;
+    const bool right = i_corner == HudCorner::TopRight || i_corner == HudCorner::BottomRight;
+    const f32 room =
+        right ? mDoGph_gInf_c::getMaxXF() - center : center - mDoGph_gInf_c::getMinXF();
+    return std::clamp(room / (i_pane->getInitSizeX() * 0.5f), 0.0f, i_max);
+}
 }  // namespace
 
 #include "d_meter2_draw_vdt.inc"
@@ -656,7 +666,8 @@ void dMeter2Draw_c::exec(u32 i_status) {
     if (i_status & 0x1000000) {
         f32 ringPosX = g_drawHIO.mRingHUDButtonsPosX;
         f32 ringPosY = g_drawHIO.mRingHUDButtonsPosY;
-        dAnchorHudScale(mpButtonParent, HudCorner::TopRight, &ringPosX, &ringPosY);
+        dAnchorHudScale(mpButtonParent, HudCorner::TopRight, &ringPosX, &ringPosY,
+                        dEdgePull(mpButtonParent, HudCorner::TopRight, ringPosX));
         if (mButtonsPosX != ringPosX || mButtonsPosY != ringPosY) {
             mButtonsPosX = ringPosX;
             mButtonsPosY = ringPosY;
@@ -671,7 +682,8 @@ void dMeter2Draw_c::exec(u32 i_status) {
     } else {
         f32 mainPosX = g_drawHIO.mMainHUDButtonsPosX;
         f32 mainPosY = g_drawHIO.mMainHUDButtonsPosY;
-        dAnchorHudScale(mpButtonParent, HudCorner::TopRight, &mainPosX, &mainPosY);
+        dAnchorHudScale(mpButtonParent, HudCorner::TopRight, &mainPosX, &mainPosY,
+                        dEdgePull(mpButtonParent, HudCorner::TopRight, mainPosX));
         if (mButtonsPosX != mainPosX || mButtonsPosY != mainPosY) {
             mButtonsPosX = mainPosX;
             mButtonsPosY = mainPosY;
@@ -1717,7 +1729,8 @@ void dMeter2Draw_c::drawLife(s16 i_maxLife, s16 i_life, f32 i_posX, f32 i_posY) 
     f32 lifePosY = i_posY;
     // The heart row sits inset from its box's left edge, so use a partial horizontal pull
     // to keep it from jamming against the screen edge.
-    dAnchorHudScale(mpLifeParent, HudCorner::TopLeft, &lifePosX, &lifePosY, 0.6f);
+    dAnchorHudScale(mpLifeParent, HudCorner::TopLeft, &lifePosX, &lifePosY,
+                    dEdgePull(mpLifeParent, HudCorner::TopLeft, lifePosX, 0.6f));
     mpLifeParent->paneTrans(lifePosX, lifePosY);
 #else
     mpLifeParent->paneTrans(i_posX, i_posY);
@@ -1853,7 +1866,8 @@ void dMeter2Draw_c::drawKanteraScreen(u8 i_meterType) {
     f32 magicPosY = field_0x5f0[i_meterType];
     // The oil/magic bar sits inset within its pane box, so use a reduced horizontal pull
     // (like the heart row) to keep it from overshooting off the left edge when shrunk.
-    dAnchorHudScale(mpMagicParent, HudCorner::TopLeft, &magicPosX, &magicPosY, 0.3f);
+    dAnchorHudScale(mpMagicParent, HudCorner::TopLeft, &magicPosX, &magicPosY,
+                    dEdgePull(mpMagicParent, HudCorner::TopLeft, magicPosX, 0.3f));
     mpMagicParent->paneTrans(magicPosX, magicPosY);
 #else
     mpMagicParent->scale(field_0x5cc[i_meterType], field_0x5d8[i_meterType]);
