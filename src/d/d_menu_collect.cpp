@@ -4,6 +4,9 @@
  */
 
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/button_style.hpp"
+#endif
 
 #include <cstring>
 #include <os.h>
@@ -307,6 +310,7 @@ void dMenu_Collect2D_c::_create() {
     mpScreenIcon = JKR_NEW J2DScreen();
     mpScreenIcon->setPriority("zelda_collect_soubi_do_icon_parts.blo", 0x20000,
                               dComIfGp_getCollectResArchive());
+    IF_DUSK(dusk::button_style::applyToScreen(mpScreenIcon));
     for (int i = 0; i < 2; i++) {
         mpButtonAB[i] = NULL;
         mpButtonText[i] = NULL;

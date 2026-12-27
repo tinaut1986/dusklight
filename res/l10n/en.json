@@ -1044,6 +1044,8 @@
       "gyro_input_viewer": "Show Gyro Input Viewer",
       "gyro_input_viewer_help": "Show gyro sensor values in the input viewer.",
       "menu_scaling": "Menu Scaling Mode",
+      "button_style": "Button Style",
+      "button_style_help": "Look of the buttons drawn by the game (HUD, prompts, menus and text). Steam Deck places A, B, X and Y as on the Deck and shows Z, L and R as R1, L2 and R2. It does not change the controls. The gameplay HUD changes the next time an area loads.",
       "menu_scaling_help": "<br/>Changes how the Collection and File Select menus scale to your aspect ratio.",
       "skip_tv_settings": "Skip TV Settings Screen",
       "skip_tv_settings_help": "Skips the TV calibration screen shown when loading a save.",
@@ -1056,6 +1058,10 @@
       "changelog_help_beta": "Every release up to the newest one, beta or stable, newest first.",
       "check_now": "Check for Updates Now",
       "check_now_help": "Looks for a newer version of your channel now, also during a game. Shows what changed and installs it; the new version starts the next time you open Dusklight."
+    },
+    "button_style": {
+      "gamecube": "GameCube",
+      "steam_deck": "Steam Deck"
     },
     "scaling_mode": {
       "gamecube": "GameCube",

@@ -67,6 +67,11 @@ enum class MenuScaling : u8 {
     Dusklight = 2,
 };
 
+enum class ButtonStyle : u8 {
+    GameCube = 0,
+    SteamDeck = 1,
+};
+
 enum class AlwaysGreatspinMode : u8 {
     OFF = 0,
     AFTER_SKILL = 1,
@@ -135,6 +140,12 @@ template <>
 struct ConfigEnumRange<TouchTargeting> {
     static constexpr auto min = TouchTargeting::Hybrid;
     static constexpr auto max = TouchTargeting::Switch;
+};
+
+template <>
+struct ConfigEnumRange<ButtonStyle> {
+    static constexpr auto min = ButtonStyle::GameCube;
+    static constexpr auto max = ButtonStyle::SteamDeck;
 };
 
 template <>
@@ -238,6 +249,8 @@ struct UserSettings {
         // Fork: share of the original TV-safe margin the in-game HUD keeps from
         // the screen edges (1 = original, 0 = close to the edges).
         ConfigVar<float> hudMargin;
+        // Fork: look and arrangement of the buttons drawn by the game.
+        ConfigVar<ButtonStyle> buttonStyle;
         ConfigVar<bool> pauseOnFocusLost;
         ConfigVar<bool> enableLinkDollRotation;
         ConfigVar<bool> enableAchievementToasts;

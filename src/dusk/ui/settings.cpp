@@ -115,6 +115,11 @@ constexpr std::array kMenuScalingModeKeys = {
     "settings.scaling_mode.dusklight"sv,
 };
 
+constexpr std::array kButtonStyleKeys = {
+    "settings.button_style.gamecube"sv,
+    "settings.button_style.steam_deck"sv,
+};
+
 constexpr std::array kAlwaysGreatspinModeKeys = {
     "settings.greatspin_mode.off"sv,
     "settings.greatspin_mode.after_skill"sv,
@@ -1747,6 +1752,40 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                         });
                 }
                 pane.add_rml(tr_str("settings.interface.menu_scaling_help"));
+            });
+        leftPane.register_control(
+            leftPane.add_select_button({
+                .key = tr_str("settings.interface.button_style"),
+                .getValue =
+                    [] {
+                        return tr_str(kButtonStyleKeys[static_cast<u8>(
+                            getSettings().game.buttonStyle.getValue())]);
+                    },
+                .isModified =
+                    [] {
+                        const auto& mode = getSettings().game.buttonStyle;
+                        return mode.getValue() != mode.getDefaultValue();
+                    },
+            }),
+            rightPane, [](Pane& pane) {
+                for (int i = 0; i < static_cast<int>(kButtonStyleKeys.size()); ++i) {
+                    pane
+                        .add_button({
+                            .text = tr_str(kButtonStyleKeys[i]),
+                            .isSelected =
+                                [i] {
+                                    return getSettings().game.buttonStyle.getValue() ==
+                                           static_cast<ButtonStyle>(i);
+                                },
+                        })
+                        .on_pressed([i] {
+                            mDoAud_seStartMenu(kSoundItemChange);
+                            getSettings().game.buttonStyle.setValue(
+                                static_cast<ButtonStyle>(i));
+                            config::save();
+                        });
+                }
+                pane.add_rml(tr_str("settings.interface.button_style_help"));
             });
         config_bool_select(leftPane, rightPane, getSettings().game.hideTvSettingsScreen,
             {

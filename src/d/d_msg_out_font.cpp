@@ -1,4 +1,7 @@
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/button_style.hpp"
+#endif
 
 #include "JSystem/J2DGraph/J2DTextBox.h"
 #include "JSystem/JUtility/JUTTexture.h"
@@ -280,6 +283,7 @@ void COutFont_c::createPane() {
                                      JUtility::TColor(255, 255, 255, 255));
             break;
         }
+        IF_DUSK(dusk::button_style::applyToTextIcon(mpPane[i], i));
     }
 
     field_0x240 = true;

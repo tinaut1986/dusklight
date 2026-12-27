@@ -3,6 +3,9 @@
 //
 
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/button_style.hpp"
+#endif
 
 #include "JSystem/J2DGraph/J2DGrafContext.h"
 #include "JSystem/J2DGraph/J2DScreen.h"
@@ -73,6 +76,7 @@ dMsgScrnHowl_c::dMsgScrnHowl_c() {
     mpScreen = JKR_NEW J2DScreen();
     JUT_ASSERT(61, mpScreen != NULL);
     bool fg = mpScreen->setPriority("zelda_wolf_howl.blo", 0x20000, dComIfGp_getMsgArchive(5));
+    IF_DUSK(dusk::button_style::applyToScreen(mpScreen));
     JUT_ASSERT(73, fg != false);
     dPaneClass_showNullPane(mpScreen);
     mpScreen->search(MULTI_CHAR('line00'))->hide();

@@ -1,4 +1,7 @@
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/button_style.hpp"
+#endif
 
 #include "d/d_menu_dmap.h"
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
@@ -336,6 +339,7 @@ void dMenu_DmapBg_c::buttonIconScreenInit() {
     bool fg = mButtonScreen->setPriority("zelda_dungeon_map_spot_button.blo", 0x20000, dComIfGp_getDmapResArchive());
     JUT_ASSERT(922, fg != false);
     dPaneClass_showNullPane(mButtonScreen);
+    IF_DUSK(dusk::button_style::applyToScreen(mButtonScreen));
 
     #if (PLATFORM_WII || PLATFORM_SHIELD)
     mDecorateScreen = JKR_NEW J2DScreen();

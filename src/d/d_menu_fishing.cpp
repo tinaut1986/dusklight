@@ -4,6 +4,9 @@
  */
 
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/button_style.hpp"
+#endif
 
 #include "d/d_menu_fishing.h"
 #include "JSystem/J2DGraph/J2DTextBox.h"
@@ -368,6 +371,7 @@ void dMenu_Fishing_c::screenSetDoIcon() {
 
     mpIconScreen = JKR_NEW J2DScreen();
     mpIconScreen->setPriority("zelda_collect_soubi_do_icon_parts.blo", 0x20000, mpArchive);
+    IF_DUSK(dusk::button_style::applyToScreen(mpIconScreen));
     for (int i = 0; i < 2; i++) {
         mpButtonAB[i] = NULL;
         mpButtonText[i] = NULL;

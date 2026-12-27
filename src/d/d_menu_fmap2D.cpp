@@ -1,4 +1,7 @@
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/button_style.hpp"
+#endif
 
 #include "d/d_menu_fmap2D.h"
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
@@ -2325,6 +2328,7 @@ dMenu_Fmap2DTop_c::dMenu_Fmap2DTop_c(JKRExpHeap* i_heap, STControl* i_stick) {
     JUT_ASSERT(3877, fg != false);
 
     dPaneClass_showNullPane(mpTitleScreen);
+    IF_DUSK(dusk::button_style::applyToScreen(mpTitleScreen));
     mpTitleRoot = JKR_NEW CPaneMgrAlphaMorf(mpTitleScreen, 'ROOT', 2, NULL);
     JUT_ASSERT(3881, mpTitleRoot != NULL);
 #if PLATFORM_SHIELD

@@ -3,6 +3,9 @@
 //
 
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/button_style.hpp"
+#endif
 
 #include <os.h>
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
@@ -153,6 +156,7 @@ void dMenu_Option_c::_create() {
     JUT_ASSERT(246, mpBackScreen != NULL);
     fg = mpBackScreen->setPriority("zelda_option_base.blo", 0x20000, mpArchive);
     JUT_ASSERT(251, fg != false);
+    IF_DUSK(dusk::button_style::applyToScreen(mpBackScreen));
     mpBackScreen->search(MULTI_CHAR('wi_btn_n'))->hide();
     field_0x27c = mpBackScreen->search(MULTI_CHAR('let_area'));
 
@@ -173,6 +177,7 @@ void dMenu_Option_c::_create() {
     mpTVScreen = JKR_NEW J2DScreen();
     JUT_ASSERT(287, mpTVScreen != NULL);
     fg = mpTVScreen->setPriority("zelda_option_check.blo", 0x20000, mpArchive);
+    IF_DUSK(dusk::button_style::applyToScreen(mpTVScreen));
     JUT_ASSERT(291, fg != false);
     dPaneClass_showNullPane(mpTVScreen);
 
@@ -188,6 +193,7 @@ void dMenu_Option_c::_create() {
     mpScreenIcon = JKR_NEW J2DScreen();
     JUT_ASSERT(325, mpScreenIcon != NULL);
     mpScreenIcon->setPriority("zelda_collect_soubi_do_icon_parts.blo", 0x20000, mpArchive);
+    IF_DUSK(dusk::button_style::applyToScreen(mpScreenIcon));
     for (int i = 0; i < 2; i++) {
         mpButtonAB[i] = NULL;
         mpButtonText[i] = NULL;

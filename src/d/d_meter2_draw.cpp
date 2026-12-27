@@ -4,6 +4,9 @@
  */
 
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/button_style.hpp"
+#endif
 
 #include "d/d_meter2_draw.h"
 #include "JSystem/J2DGraph/J2DAnmLoader.h"
@@ -121,6 +124,7 @@ dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
     dPaneClass_showNullPane(mpScreen);
 
     mpScreen->search(MULTI_CHAR('ju_ring5'))->hide();
+    IF_DUSK(dusk::button_style::applyToMeter(mpScreen));
     field_0x73c = 0.0f;
 
     for (int i = 0; i < 2; i++) {
@@ -213,7 +217,9 @@ dMeter2Draw_c::dMeter2Draw_c(JKRExpHeap* mp_heap) {
     if (dusk::version::isLessThanWiiJpn()) {
         if (J2DPicture* b_btn = static_cast<J2DPicture*>(mpScreen->search(MULTI_CHAR('b_btn')))) {
             b_btn->setAlpha(255);
-            b_btn->setWhite(JUtility::TColor(195, 63, 63, 255));
+            if (!dusk::button_style::isSteamDeck()) {
+                b_btn->setWhite(JUtility::TColor(195, 63, 63, 255));
+            }
         }
 
         for (int i = 0; i < 5; i++) {

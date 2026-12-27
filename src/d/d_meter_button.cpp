@@ -4,6 +4,9 @@
  */
 
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/button_style.hpp"
+#endif
 
 #include "d/d_meter_button.h"
 #include "JSystem/J2DGraph/J2DGrafContext.h"
@@ -1079,6 +1082,7 @@ void dMeterButton_c::screenInitButton() {
 
     dPaneClass_showNullPane(mpButtonScreen);
     field_0x00c = NULL;
+    IF_DUSK(dusk::button_style::applyToScreen(mpButtonScreen));
 
     mpParent = JKR_NEW CPaneMgr(mpButtonScreen, MULTI_CHAR('info_n'), 0, NULL);
     if (mpParent == NULL)

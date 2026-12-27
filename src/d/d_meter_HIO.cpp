@@ -11,6 +11,9 @@
 #include "d/d_meter_map.h"
 #include "m_Do/m_Do_ext.h"
 #include <cstring>
+#if TARGET_PC
+#include "dusk/button_style.hpp"
+#endif
 
 dMeter_menuHIO_c::dMeter_menuHIO_c() {
     mGameover = 70;
@@ -2291,6 +2294,7 @@ void dMeter_drawHIO_c::updateOnWide() {
 #if TARGET_PC
     // Main HUD
     g_drawHIO = {};
+    dusk::button_style::applyToHIO();
 
     // Fork: HUDEdge* = the edge anchoring above plus the "HUD Margin" pull.
     // Top-right: action buttons.

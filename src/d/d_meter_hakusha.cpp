@@ -4,6 +4,9 @@
  */
 
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/button_style.hpp"
+#endif
 
 #include "d/d_meter_hakusha.h"
 #include "JSystem/J2DGraph/J2DGrafContext.h"
@@ -77,6 +80,7 @@ int dMeterHakusha_c::_create() {
                                      dComIfGp_getMain2DArchive());
     JUT_ASSERT(0, fg != false);
     dPaneClass_showNullPane(mpButtonScreen);
+    IF_DUSK(dusk::button_style::applyToScreen(mpButtonScreen));
 
     mpButtonA = JKR_NEW CPaneMgr(mpButtonScreen, MULTI_CHAR('abtn_n'), 2, NULL);
     JUT_ASSERT(0, mpButtonA != NULL);

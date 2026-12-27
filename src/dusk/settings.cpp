@@ -71,6 +71,7 @@ UserSettings g_userSettings = {
         .minimalHUD {"game.minimalHUD", false},
         .hudScale {"game.hudScale", 1.0f},
         .hudMargin {"game.hudMargin", 1.0f},
+        .buttonStyle {"game.buttonStyle", ButtonStyle::GameCube},
         .pauseOnFocusLost {"game.pauseOnFocusLost", false},
         .enableLinkDollRotation {"game.enableLinkDollRotation", false},
         .enableAchievementToasts {"game.enableAchievementToasts", true},
@@ -327,6 +328,7 @@ void registerSettings() {
     // Re-lay out the HUD at once (same path as a window resize).
     Register(g_userSettings.game.hudMargin,
         [](const float&, const float&) { dMeter2Info_onWide2D(); });
+    Register(g_userSettings.game.buttonStyle);
     Register(g_userSettings.game.noActorDistanceCull);
     Register(g_userSettings.game.pauseOnFocusLost,
         [](const bool& value, const bool&) { aurora_set_pause_on_focus_lost(value); });
