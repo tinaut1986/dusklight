@@ -1570,6 +1570,7 @@ set(DUSK_FILES
         src/dusk/stubs.cpp
         src/dusk/button_style.cpp
         src/dusk/button_style.hpp
+        src/dusk/shadow.hpp
         src/dusk/texture_replacements.cpp
         src/dusk/texture_replacements.hpp
         src/dusk/touch_camera.cpp

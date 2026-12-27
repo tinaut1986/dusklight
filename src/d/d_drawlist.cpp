@@ -17,6 +17,7 @@
 #include "dusk/game_clock.h"
 #include "dusk/interp/frame_interpolation.h"
 #include "dusk/logging.h"
+#include "dusk/shadow.hpp"
 #include "helpers/gx_helper.h"
 
 #include "d/d_menu_collect.h"
@@ -30,6 +31,12 @@
 
 static const void* getInterpKey(const void* base, int idx) {
     return reinterpret_cast<const void*>(reinterpret_cast<uintptr_t>(base) ^ idx);
+}
+
+static absl::flat_hash_map<const J3DModel*, const J3DShape*> s_shadowHiddenShapes;
+
+void dusk::shadow::hideShape(J3DModel* model, J3DShape* shape) {
+    s_shadowHiddenShapes[model] = shape;
 }
 #endif
 
@@ -1098,8 +1105,17 @@ void dDlst_shadowReal_c::imageDraw(Mtx param_0) {
     for (u8 i = 0; i < mModelNum; i++) {
         model_data = (*models)->getModelData();
         model_data->getShapeNodePointer(0)->loadPreDrawSetting();
+#if TARGET_PC
+        const auto hidden = s_shadowHiddenShapes.find(*models);
+        const J3DShape* hidden_shape = hidden != s_shadowHiddenShapes.end() ? hidden->second : nullptr;
+#endif
 
         for (u16 j = 0; j < model_data->getShapeNum(); j++) {
+#if TARGET_PC
+            if (hidden_shape == model_data->getShapeNodePointer(j)) {
+                continue;
+            }
+#endif
             if (!model_data->getShapeNodePointer(j)->checkFlag(1)) {
                 shape_pkt = (*models)->getShapePacket(j);
 #ifdef TARGET_PC
@@ -1539,6 +1555,7 @@ void dDlst_shadowControl_c::reset() {
     field_0x4 = NULL;
 
 #if TARGET_PC
+    s_shadowHiddenShapes.clear();
     if (mTexResScale != dusk::getSettings().game.shadowResolutionMultiplier)
         init();
 #endif

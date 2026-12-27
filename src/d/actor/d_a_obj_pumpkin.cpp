@@ -11,6 +11,9 @@
 #include "d/actor/d_a_npc_jagar.h"
 #include "d/d_cc_d.h"
 #include "d/d_cc_uty.h"
+#if TARGET_PC
+#include "dusk/shadow.hpp"
+#endif
 #if DEBUG
 #include "SSystem/SComponent/c_counter.h"
 #include "JSystem/JHostIO/JORFile.h"
@@ -686,6 +689,13 @@ int daObj_Pumpkin_c::Draw() {
         fopAcM_SearchByID(daPy_getPlayerActorClass()->getGrabActorID(), &actor_p);
         if (actor_p == this) {
             model = mpModel;
+#if TARGET_PC
+            // Fork: the carrier's shadow is drawn later, when the vine is visible again.
+            if (field_0xBA8 == 0) {
+                dusk::shadow::hideShape(mpModel,
+                    mpModel->getModelData()->getMaterialNodePointer(0)->getShape());
+            }
+#endif
         } else if (-G_CM3D_F_INF != field_0xB60) {
             cM3dGPla pla;
             bool tri_pla = dComIfG_Bgsp().GetTriPla(mGndChk, &pla);
