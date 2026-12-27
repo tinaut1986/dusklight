@@ -41,6 +41,7 @@ namespace {
 f32 s_button_a_scale = 1.0f;
 f32 s_button_a_text_scale = 1.0f;
 int s_button_b_kind;
+bool s_sword_idle;  // Steam Deck buttons: the sword is shown dimmed while B does nothing
 f32 s_button_b_scale = 1.0f;
 f32 s_button_b_text_scale = 1.0f;
 
@@ -2679,6 +2680,24 @@ void dMeter2Draw_c::drawButtonB(u8 i_action, bool param_1, f32 i_posX, f32 i_pos
     }
 
 #if TARGET_PC
+    // The disc takes the sword off B where it cannot be drawn, such as inside houses, while X and
+    // Y keep their items dimmed. With the Steam Deck buttons B does as X and Y.
+    s_sword_idle = false;
+    const u8 sword = dComIfGs_getSelectEquipSword();
+    if (dusk::button_style::isSteamDeck() && !dusk::getSettings().game.enableTouchControls &&
+        i_action == 0 && !daPy_py_c::checkNowWolf() && !isBButtonShow(true) &&
+        (sword == dItemNo_WOOD_STICK_e || sword == dItemNo_SWORD_e ||
+         sword == dItemNo_MASTER_SWORD_e || sword == dItemNo_LIGHT_SWORD_e))
+    {
+        mpScreen->search(MULTI_CHAR('item_b_n'))->show();
+        if (mButtonBItem != sword) {
+            mButtonBItem = sword;
+            changeTextureItemB(sword);
+        }
+        var_r31 = 1;
+        s_sword_idle = true;
+    }
+
     s_button_b_kind = var_r31;
     s_button_b_scale = var_f31;
     s_button_b_text_scale = var_f30;
@@ -3455,6 +3474,12 @@ void dMeter2Draw_c::setButtonIconBAlpha(u8 unused0, u32 unused1, bool param_2) {
                 var_r26 = g_drawHIO.mButtonXYItemDimAlpha;
                 var_r27 = g_drawHIO.mButtonXYBaseDimAlpha;
             }
+
+#if TARGET_PC
+            if (s_sword_idle) {
+                var_r25 = g_drawHIO.mButtonXYItemDimAlpha;
+            }
+#endif
 
             if (!DUSK_IF_ELSE(s_follow_b.light_on, param_2)) {
                 var_r26 = 0;
