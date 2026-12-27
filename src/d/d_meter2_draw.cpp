@@ -715,6 +715,19 @@ void dMeter2Draw_c::exec(u32 i_status) {
 #endif
 }
 
+#if TARGET_PC
+// Where the ammo count and the oil gauge go with the Steam Deck buttons.
+static void left_of_item(J2DPane* item, f32& left, f32& middle) {
+    left = FLT_MAX;
+    middle = 0.0f;
+    for (u8 corner = 0; corner < 4; corner++) {
+        const Vec vtx = item->getGlbVtx(corner);
+        left = std::min<f32>(left, vtx.x);
+        middle += vtx.y * 0.25f;
+    }
+}
+#endif
+
 void dMeter2Draw_c::draw() {
 #if TARGET_PC
     if (dusk::game_clock::is_presentation_frame()) {
@@ -750,6 +763,19 @@ void dMeter2Draw_c::draw() {
 
                 Vec vtx0 = mpItemXY[i]->getPanePtr()->getGlbVtx(0);
                 Vec vtx3 = mpItemXY[i]->getPanePtr()->getGlbVtx(3);
+
+#if TARGET_PC
+                if (dusk::button_style::isSteamDeck() && mpItemXYPane[i] != NULL) {
+                    // Left of the item: below it is where the text of A goes in this layout.
+                    f32 left, middle;
+                    left_of_item(mpItemXYPane[i], left, middle);
+                    const int digits = mpItemNumTex[i][2]->isVisible() ? 3 : 2;
+                    mpItemNumTex[i][j]->draw(left + temp_f30 * (j - digits),
+                                             middle - temp_f30 * 0.5f, temp_f30, temp_f30, false,
+                                             false, false);
+                    continue;
+                }
+#endif
 
                 mpItemNumTex[i][j]->draw(mItemParams[i].num_pos_x +
                                              (((vtx0.x + vtx3.x) * 0.5f) + (temp_f30 * j)),
@@ -3969,6 +3995,11 @@ void dMeter2Draw_c::drawKanteraMeter(u8 i_button, f32 i_alphaRate) {
     mpKanteraMeter[i_button]->setPos(((vtx0.x + vtx3.x) * 0.5f) + 9.0f * oilUserScale + sp10[i_button],
                                      vtx3.y + sp8[i_button]);
     mpKanteraMeter[i_button]->setScale(0.6f * oilUserScale, 0.6f * oilUserScale);
+    if (dusk::button_style::isSteamDeck() && mpItemXYPane[i_button] != NULL) {
+        f32 left, middle;
+        left_of_item(mpItemXYPane[i_button], left, middle);
+        mpKanteraMeter[i_button]->setPos(left - 13.0f * oilUserScale, middle);
+    }
 #else
     mpKanteraMeter[i_button]->setPos(((vtx0.x + vtx3.x) * 0.5f) + 9.0f + sp10[i_button],
                                      vtx3.y + sp8[i_button]);
