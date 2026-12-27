@@ -251,6 +251,8 @@ struct UserSettings {
         ConfigVar<float> hudMargin;
         // Fork: look and arrangement of the buttons drawn by the game.
         ConfigVar<ButtonStyle> buttonStyle;
+        // Fork: serves the web guide (docs/web-guide.md) to the local network.
+        ConfigVar<bool> webGuide;
         ConfigVar<bool> pauseOnFocusLost;
         ConfigVar<bool> enableLinkDollRotation;
         ConfigVar<bool> enableAchievementToasts;

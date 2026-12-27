@@ -28,6 +28,7 @@
 #include "dusk/presentation.hpp"
 #include "dusk/self_update.hpp"
 #include "dusk/speedrun.h"
+#include "dusk/web_guide/web_guide.hpp"
 
 #include <aurora/gfx.h>
 #include <aurora/lib/window.hpp>
@@ -1786,6 +1787,39 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                         });
                 }
                 pane.add_rml(tr_str("settings.interface.button_style_help"));
+            });
+        leftPane.register_control(
+            leftPane.add_select_button({
+                .key = tr_str("settings.interface.web_guide"),
+                .getValue =
+                    []() -> Rml::String {
+                        if (!getSettings().game.webGuide) {
+                            return tr_str("settings.web_guide.off");
+                        }
+                        const std::string address = web_guide::address();
+                        return address.empty() ? tr_str("settings.web_guide.on") : address;
+                    },
+                .isModified =
+                    [] {
+                        const auto& var = getSettings().game.webGuide;
+                        return var.getValue() != var.getDefaultValue();
+                    },
+            }),
+            rightPane, [](Pane& pane) {
+                for (const bool on : {false, true}) {
+                    pane
+                        .add_button({
+                            .text = tr_str(on ? "settings.web_guide.on" : "settings.web_guide.off"),
+                            .isSelected =
+                                [on] { return getSettings().game.webGuide.getValue() == on; },
+                        })
+                        .on_pressed([on] {
+                            mDoAud_seStartMenu(kSoundItemChange);
+                            getSettings().game.webGuide.setValue(on);
+                            config::save();
+                        });
+                }
+                pane.add_rml(tr_str("settings.interface.web_guide_help"));
             });
         config_bool_select(leftPane, rightPane, getSettings().game.hideTvSettingsScreen,
             {

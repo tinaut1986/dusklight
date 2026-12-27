@@ -72,6 +72,7 @@ UserSettings g_userSettings = {
         .hudScale {"game.hudScale", 1.0f},
         .hudMargin {"game.hudMargin", 1.0f},
         .buttonStyle {"game.buttonStyle", ButtonStyle::GameCube},
+        .webGuide {"game.webGuide", false},
         .pauseOnFocusLost {"game.pauseOnFocusLost", false},
         .enableLinkDollRotation {"game.enableLinkDollRotation", false},
         .enableAchievementToasts {"game.enableAchievementToasts", true},
@@ -329,6 +330,7 @@ void registerSettings() {
     Register(g_userSettings.game.hudMargin,
         [](const float&, const float&) { dMeter2Info_onWide2D(); });
     Register(g_userSettings.game.buttonStyle);
+    Register(g_userSettings.game.webGuide);
     Register(g_userSettings.game.noActorDistanceCull);
     Register(g_userSettings.game.pauseOnFocusLost,
         [](const bool& value, const bool&) { aurora_set_pause_on_focus_lost(value); });

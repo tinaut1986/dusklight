@@ -1046,6 +1046,8 @@
       "menu_scaling": "Modo de escalado de menús",
       "button_style": "Estilo de botones",
       "button_style_help": "Aspecto de los botones que dibuja el juego (HUD, avisos, menús y textos). Steam Deck coloca A, B, X e Y como en la Deck y muestra Z, L y R como R1, L2 y R2. No cambia los controles. El HUD de la partida cambia la próxima vez que se cargue una zona.",
+      "web_guide": "Guía web",
+      "web_guide_help": "Una guía para abrir en el navegador de un móvil, una tableta o un ordenador de la misma red: el mapa con Link en él, lo que queda por encontrar en Hyrule, las mazmorras y las cuevas, y el inventario. Escribe en el navegador la dirección que se ve a la izquierda. Solo muestra cosas: desde ella no se puede cambiar nada del juego. Cualquiera de tu red puede abrirla.",
       "menu_scaling_help": "<br/>Cambia cómo se adaptan los menús de Colección y Selección de archivo a tu relación de aspecto.",
       "skip_tv_settings": "Omitir pantalla de ajustes de TV",
       "skip_tv_settings_help": "Omite la pantalla de calibración de TV que se muestra al cargar una partida.",
@@ -1058,6 +1060,10 @@
       "changelog_help_beta": "Todas las versiones hasta la más nueva, beta o estable, de la más nueva a la más antigua.",
       "check_now": "Buscar actualizaciones ahora",
       "check_now_help": "Busca ahora una versión más nueva de tu canal, también durante la partida. Muestra qué ha cambiado y la instala; la nueva versión arranca la próxima vez que abras Dusklight."
+    },
+    "web_guide": {
+      "off": "Desactivada",
+      "on": "Activada"
     },
     "button_style": {
       "gamecube": "GameCube",

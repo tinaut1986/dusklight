@@ -75,6 +75,7 @@
 #include "dusk/ui/touch_controls.hpp"
 #include "dusk/ui/ui.hpp"
 #include "dusk/version.hpp"
+#include "dusk/web_guide/web_guide.hpp"
 
 #include "d/actor/d_a_movie_player.h"
 
@@ -274,6 +275,8 @@ void main01(void) {
 
         eventsDone:;
 
+        dusk::web_guide::update();
+
         if (!aurora_begin_frame()) {
             DuskLog.debug("aurora_begin_frame returned false, skipping draw this frame");
             continue;
@@ -367,6 +370,7 @@ void main01(void) {
     } while (dusk::IsRunning);
 
     exit:;
+    dusk::web_guide::shutdown();
     dusk::mods::ModLoader::instance().shutdown();
     dusk::ui::shutdown();
 }
