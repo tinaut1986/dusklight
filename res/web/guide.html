@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Dusklight</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --bg:#141a1c; --panel:#1c2427; --raise:#283236; --line:#3d4a4e; --ink:#efe9da; --dim:#a8b2ae; --gold:#dcb962; --good:#8fd18a; --bad:#ff8a7a; --glass:#141a1ce6; }
+* { box-sizing:border-box; }
+html, body { height:100%; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 system-ui,sans-serif; display:grid; grid-template-columns:minmax(0,1fr) 400px; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; }
+:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+[hidden] { display:none !important; }
+#stage { position:relative; overflow:hidden; min-height:0; }
+#map { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:grab; }
+#map.drag { cursor:grabbing; }
+#chips { position:absolute; left:12px; top:12px; right:64px; display:flex; flex-wrap:wrap; gap:6px; pointer-events:none; }
+#chips button { pointer-events:auto; display:flex; align-items:center; gap:6px; min-height:40px; padding:4px 12px 4px 8px; border-radius:20px; background:var(--glass); border:1px solid var(--line); color:var(--dim); font-variant-numeric:tabular-nums; }
+#chips button[aria-pressed=true] { border-color:var(--gold); color:var(--ink); background:#303c40f2; }
+#chips button[aria-pressed=false] .icon { opacity:.45; }
+#chips .plain { padding:4px 14px; }
+#zoom { position:absolute; right:12px; top:12px; display:grid; gap:6px; }
+#zoom button { width:40px; height:40px; border-radius:8px; background:var(--glass); border:1px solid var(--line); font-size:20px; text-align:center; }
+#link[aria-pressed=true] { border-color:var(--gold); color:var(--gold); }
+#where { border:1px solid var(--line); min-height:40px; position:absolute; left:12px; bottom:12px; padding:6px 12px; border-radius:6px; background:var(--glass); max-width:calc(100% - 24px); }
+#where:empty { display:none; }
+#floors { position:absolute; left:12px; top:50%; transform:translateY(-50%); max-height:calc(100% - 116px); overflow-y:auto; scrollbar-width:none; display:grid; gap:4px; }
+#floors button { min-height:44px; min-width:52px; padding:3px 8px; border:1px solid var(--line); border-radius:8px; background:var(--glass); text-align:center; line-height:1.15; }
+#floors button[aria-pressed=true] { border-color:var(--gold); background:#303c40f2; }
+#floors small { display:block; color:var(--dim); font-size:12px; font-variant-numeric:tabular-nums; }
+#floors .done small { color:var(--good); }
+aside { background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+header { padding:12px 16px; border-bottom:1px solid var(--line); }
+#status { color:var(--dim); font-size:14px; }
+#status.live { color:var(--good); }
+#status.lost { color:var(--bad); }
+#hearts { display:flex; flex-wrap:wrap; gap:2px; margin:6px 0 4px; }
+#hearts svg { width:20px; height:20px; }
+#counts { display:flex; flex-wrap:wrap; gap:2px 14px; font-variant-numeric:tabular-nums; }
+#counts span { display:flex; align-items:center; gap:4px; }
+nav { display:flex; border-bottom:1px solid var(--line); }
+nav button { flex:1 1 auto; padding:0 4px; min-height:44px; text-align:center; color:var(--dim); border-bottom:3px solid transparent; }
+nav button[aria-selected=true] { color:var(--ink); border-color:var(--gold); }
+#body { overflow:auto; flex:1; padding:12px 16px 24px; }
+.icon { width:26px; height:26px; flex:none; display:inline-block; background:center/contain no-repeat; }
+.big { width:48px; height:48px; }
+h2 { font-size:16px; margin:10px 0 4px; display:flex; align-items:center; gap:8px; }
+h2 small { margin-left:auto; color:var(--dim); font-weight:400; font-variant-numeric:tabular-nums; }
+ul { list-style:none; margin:0; padding:0; }
+.row { display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:6px 8px; border-radius:6px; }
+.row:hover { background:var(--raise); }
+.row[aria-current=true] { background:var(--raise); box-shadow:inset 3px 0 var(--gold); }
+.row b { font-weight:500; display:block; }
+.row small, .note { color:var(--dim); font-size:14px; }
+.row.got b { color:var(--dim); }
+.tick { margin-left:auto; flex:none; width:22px; height:22px; border-radius:11px; background:#2f8f46; color:#fff; font-size:14px; line-height:22px; text-align:center; }
+.left { margin-left:auto; flex:none; color:var(--dim); font-size:14px; font-variant-numeric:tabular-nums; }
+.group { flex:1; display:flex; align-items:center; gap:8px; width:100%; min-height:44px; font-weight:600; }
+.group::before { content:""; width:8px; height:8px; margin:0 4px; border:solid var(--dim); border-width:0 2px 2px 0; transform:rotate(45deg); }
+.group[aria-expanded=false]::before { transform:rotate(-45deg); }
+.group:hover { background:var(--raise); border-radius:6px; }
+.go { display:block; width:100%; min-height:44px; margin:10px 0 4px; padding:8px 12px; border:1px solid var(--gold); border-radius:8px; text-align:center; font-weight:600; }
+.go:hover { background:var(--raise); }
+.back { min-height:40px; padding:0 8px 0 0; color:var(--gold); }
+.title { display:flex; align-items:center; gap:12px; margin:4px 0; font-size:20px; font-weight:600; }
+label.all { display:flex; gap:8px; align-items:center; min-height:40px; }
+#card { background:var(--raise); border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:8px; }
+#card .top { display:flex; gap:12px; align-items:center; }
+#card b { font-size:17px; }
+#card .close { margin-left:auto; align-self:start; width:36px; height:36px; text-align:center; font-size:20px; }
+.slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; }
+.slot { position:relative; background:var(--raise); border-radius:8px; padding:8px 4px; text-align:center; font-size:14px; line-height:1.2; overflow-wrap:anywhere; }
+.slot .icon { display:block; margin:0 auto 4px; }
+.slot .tick { position:absolute; right:4px; top:4px; width:18px; height:18px; line-height:18px; font-size:12px; }
+.slot.none { background:none; border:1px dashed var(--line); color:var(--dim); }
+.slot.none .icon { filter:brightness(0) opacity(.45); }
+@media (max-width:900px) {
+  body { grid-template-columns:minmax(0,1fr); grid-template-rows:52% 48%; }
+  aside { border-left:0; border-top:1px solid var(--line); }
+  #chips { flex-wrap:nowrap; overflow-x:auto; pointer-events:auto; scrollbar-width:none; }
+  #chips button { flex:none; }
+}
+@media (max-width:900px), (max-height:500px) {
+  #floors { top:auto; bottom:58px; transform:none; max-height:calc(100% - 120px); }
+  #floors button { min-height:40px; padding:1px 8px; }
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="map"></canvas>
+  <div id="chips"></div>
+  <div id="floors" hidden></div>
+  <div id="zoom"><button id="in">+</button><button id="out">−</button><button id="link">◎</button></div>
+  <button id="where"></button>
+</div>
+<aside>
+  <header><span id="status" role="status"></span><div id="hearts"></div><div id="counts"></div></header>
+  <nav role="tablist"><button role="tab" id="tabMap"></button><button role="tab" id="tabDungeons"></button><button role="tab" id="tabInsides"></button><button role="tab" id="tabItems"></button></nav>
+  <div id="body"><div id="card" hidden></div><div id="list"></div></div>
+</aside>
+<script>
+"use strict";
+// The game only sends data (docs/web-guide.md): the save, and the maps, places, names and pictures of the player's own
+// disc. Everything shown is drawn here, and nothing here can change the game.
+const TEXT = {
+  en: { connecting:"Connecting…", live:"Connected to the game", lost:"Connection lost, trying again…", title:"Load a game to see what there is to find.", loading:"Reading the disc…",
+        map:"Map", dungeons:"Dungeons", insides:"Indoors", items:"Inventory", back:"Back", onMap:"See on the map", see:"See it from inside", all:"Show all", nothing:"Hide all",
+        found:"Hide what you already have", also:"Show the ones with nothing to find too", complete:"Nothing missing here.", empty:"There is nothing to find here.", off:"All the types are hidden. Pick one above the map.",
+        got:"You have it", inside:"Inside. The map shows the way in.", spot:"In the same place", close:"Close", zoomIn:"Zoom in", zoomOut:"Zoom out", link:"Follow Link", unknown:"Item", skill:"Golden wolf: hidden skill", poe:"Poe soul",
+        insidesNote:"Caves and houses, by area. Open one to see it from inside.", gifts:"Not on the map: what characters, shops and minigames give.", floor:n => n < 0 ? "B" + -n : n + 1 + "F",
+        kinds:["Hearts","Items","Rupees","Supplies","Dungeon items","Poe souls","Golden bugs","Hidden skills"],
+        gear:"Items", worn:"Equipment", bottles:"Bottles", bugs:"Golden bugs", pieces:"Pieces of heart" },
+  es: { connecting:"Conectando…", live:"Conectado al juego", lost:"Conexión perdida, reintentando…", title:"Carga una partida para ver lo que hay por encontrar.", loading:"Leyendo el disco…",
+        map:"Mapa", dungeons:"Mazmorras", insides:"Interiores", items:"Inventario", back:"Volver", onMap:"Ver en el mapa", see:"Ver por dentro", all:"Mostrar todo", nothing:"Quitar todo",
+        found:"Ocultar lo que ya tienes", also:"Mostrar también los que no tienen nada", complete:"Aquí no falta nada.", empty:"Aquí no hay nada que encontrar.", off:"Todos los tipos están ocultos. Elige uno encima del mapa.",
+        got:"Ya lo tienes", inside:"Está dentro. El mapa marca la entrada.", spot:"En el mismo sitio", close:"Cerrar", zoomIn:"Acercar", zoomOut:"Alejar", link:"Seguir a Link", unknown:"Objeto", skill:"Lobo dorado: técnica secreta", poe:"Alma de Poe",
+        insidesNote:"Cuevas y casas, por zonas. Abre una para verla por dentro.", gifts:"No está en el mapa lo que dan personajes, tiendas y minijuegos.", floor:n => n < 0 ? "S" + -n : "P" + (n + 1),
+        kinds:["Corazones","Objetos","Rupias","Munición","Mazmorra","Almas","Bichos dorados","Técnicas"],
+        gear:"Objetos", worn:"Equipo", bottles:"Botellas", bugs:"Bichos dorados", pieces:"Piezas de corazón" }
+};
+// The game has no names for these; stage and room, from what each one is.
+const HOUSES = {
+  "R_SP01:0":["Bo's house","Casa de Bono"], "R_SP01:1":["Sera's shop","Tienda de Sera"], "R_SP01:2":["Jaggle's house","Casa de Jaggle"], "R_SP01:4":["Link's house","Casa de Link"], "R_SP01:5":["Rusl's house","Casa de Moy"],
+  "R_SP107:-1":["Hyrule Castle sewers","Alcantarillas del castillo"], "R_SP108:0":["Coro's house","Casa de Coro"],
+  "R_SP109:0":["Sanctuary","Santuario"], "R_SP109:1":["Bomb shop","Tienda de bombas"], "R_SP109:2":["Inn","Posada"], "R_SP109:3":["Malo Mart","Tienda de Malo"], "R_SP109:4":["Lookout tower","Torre de vigilancia"],
+  "R_SP109:5":["Bomb warehouse","Almacén de bombas"], "R_SP109:6":["Abandoned house","Casa abandonada"], "R_SP209:-1":["Sanctuary basement","Sótano del santuario"], "R_SP110:-1":["Goron elders' hall","Sala de los ancianos goron"],
+  "R_SP128:0":["Impaz's house","Casa de Impaz"], "R_SP116:5":["Telma's bar","Bar de Telma"], "R_SP116:6":["Secret passage","Pasadizo secreto"],
+  "R_SP160:0":["Malo Mart, Castle Town","Tienda de Malo, Ciudadela"], "R_SP160:1":["Fortune teller","Casa de la adivina"], "R_SP160:2":["Clinic","Clínica"], "R_SP160:3":["Agitha's castle","Castillo de Agitha"],
+  "R_SP160:4":["Goron shop","Tienda goron"], "R_SP160:5":["Jovani's house","Casa de Jovani"], "R_SP161:7":["STAR tent","Carpa STAR"], "R_SP127:0":["Hena's cabin","Cabaña de Hena"],
+  "D_SB10:-1":["Faron Woods cave","Cueva del bosque de Farone"], "D_SB02:-1":["Kakariko Gorge cavern","Cueva del barranco"], "D_SB04:-1":["Goron stockcave","Almacén goron"], "D_SB03:-1":["Lake Hylia cavern","Cueva del lago"],
+  "D_SB00:-1":["Ice cavern","Cueva de hielo"], "D_SB01:-1":["Cave of Ordeals","Caverna de los desafíos"],
+  "D_SB05:-1":["Grotto","Gruta"], "D_SB06:-1":["Grotto","Gruta"], "D_SB07:-1":["Grotto","Gruta"], "D_SB08:-1":["Grotto","Gruta"], "D_SB09:-1":["Grotto","Gruta"]
+};
+const [HEARTS, ITEMS, RUPEES, SUPPLIES, KEYS, POES, BUGS, SKILLS] = [0, 1, 2, 3, 4, 5, 6, 7];
+const KIND_ICON = [0x21, 0x40, 0x04, 0x70, 0x20, "poe", 0xC0, "wolf"], ORDER = [HEARTS, ITEMS, POES, BUGS, SKILLS, KEYS, RUPEES, SUPPLIES];
+const DUNGEON_ICON = [0x40, 0x43, 0x44, 0x41, 0x42, 0x46, 0x47, 0x49, 0x26]; // what each one gives; the castle, its big key
+// Item numbers (include/d/d_item_data.h); a list is one slot whose later items replace the earlier ones.
+const SLOTS = {
+  gear: [[0x40],[0x48],[0x43],[0x44,0x47],[0x41],[0x42],[0x45],[0x46],[0x4B],[0x3E],[0x4A],[0x70],[0x71],[0x72],[0x84]],
+  worn: [[0x3F,0x28,0x29,0x49],[0x2A,0x2B],[0x2C],[0x2F],[0x31],[0x30],[0x32],[0x34,0x35,0x36],[0x54,0x55,0x56],[0x3D]],
+  bugs: Array.from({ length: 24 }, (_, i) => [0xC0 + i])
+};
+// The colours of the ground, by the type the game gives each polygon. 3 is not drawn.
+const GROUND = { 0:"#3f6b46", 1:"#5c8a5d", 2:"#22343c", 4:"#6d6551", 5:"#336f9e", 6:"#5c8a5d", 7:"#6a5590", 8:"#8a3f2f" }, EDGE = "#c3d2b8", FAINT = 0.22;
+
+const $ = id => document.getElementById(id);
+const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+const sleep = ms => new Promise(f => setTimeout(f, ms));
+const bit = (hex, i) => (parseInt(hex.substr((i >> 3) * 2, 2), 16) >> (i & 7)) & 1;
+const local = () => TEXT[navigator.language.slice(0, 2)] || TEXT.en;
+let t = local(), meta = null, state = null, pos = null, link = "connecting", tab = "map", chosen = null, same = [], data = null, places = [];
+const saved = (() => { try { return JSON.parse(localStorage.getItem("guide")) || {}; } catch { return {}; } })();
+const usual = [true, true, false, false, false, true, true, true];
+let shown = usual.map((v, i) => saved.shown && i in saved.shown ? saved.shown[i] : v), hideFound = !!saved.hideFound, folded = saved.folded || {}, showEmpty = !!saved.showEmpty;
+const keep = () => { try { localStorage.setItem("guide", JSON.stringify({ shown, hideFound, folded, showEmpty })); } catch {} };
+const playing = () => !!(state && state.game && data);
+const owned = item => !!bit(state.first, item);
+
+async function get(path) { // 503 while the game still reads the disc
+  for (let tries = 0; ; tries++) {
+    try { const r = await fetch(path); if (r.ok) return await r.arrayBuffer(); if (r.status === 404) return null; } catch {}
+    await sleep(Math.min(4000, 500 * (tries + 1)));
+  }
+}
+const versioned = path => path + "?v=" + encodeURIComponent(meta.version + "-" + meta.disc + "-" + meta.lang);
+
+// ---- pictures ----
+const icons = {};
+function keepIcon(id, c) { icons[id] = { c, url: "url(" + c.toDataURL() + ")" }; }
+function sketch(id, svg) { // the two things the game has no picture of
+  const i = new Image(); i.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 48; c.getContext("2d").drawImage(i, 0, 0, 48, 48); keepIcon(id, c); drawAll(); };
+  i.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">' + svg + "</svg>");
+}
+async function loadIcons() {
+  const b = new Uint8Array(await get(versioned("/icons")) || 0);
+  for (let at = 0; at + 4 <= b.length;) {
+    const [id, w, h] = b.subarray(at, at + 3), c = document.createElement("canvas"); c.width = w; c.height = h;
+    c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(b.slice(at + 4, at + 4 + w * h * 4)), w, h), 0, 0);
+    keepIcon(id, c); at += 4 + w * h * 4;
+  }
+  drawAll();
+}
+function icon(id, cls) { const e = make("span", "icon" + (cls ? " " + cls : "")); if (icons[id]) e.style.backgroundImage = icons[id].url; return e; }
+
+// ---- the world ----
+// A map is a list of rooms, each with its polygons as paths in the game's own units, so they are sharp at any size.
+let world = null, dungeons = [], insides = [], maps = [];
+const stageName = i => data.stages[i][0];
+function room(stage, number, [moveX, moveZ, turn], x, z, shape) { // x, z: where the room's own zero is on the map
+  const [points, floors] = shape, r = { stage, number, moveX, moveZ, turn, x, z, parts: [], x0: 1e9, z0: 1e9, x1: -1e9, z1: -1e9 };
+  for (let i = 0; i < points.length; i += 2) { r.x0 = Math.min(r.x0, points[i]); r.x1 = Math.max(r.x1, points[i]); r.z0 = Math.min(r.z0, points[i + 1]); r.z1 = Math.max(r.z1, points[i + 1]); }
+  if (!points.length) r.x0 = r.x1 = r.z0 = r.z1 = 0; // the map has nothing of it
+  for (const [floor, groups] of floors) for (const [flag, wanted, polygons, lines] of groups) {
+    const fills = [];
+    for (const [type, ...v] of polygons) {
+      if (!GROUND[type]) continue;
+      let last = fills[fills.length - 1];
+      if (!last || last.type !== type) fills.push(last = { type, path: new Path2D() });
+      for (let i = 0; i + 2 < v.length; i++) { // a strip of triangles, all turning the same way
+        const [a, b, c] = i & 1 ? [v[i + 1], v[i], v[i + 2]] : [v[i], v[i + 1], v[i + 2]];
+        last.path.moveTo(points[a * 2], points[a * 2 + 1]); last.path.lineTo(points[b * 2], points[b * 2 + 1]); last.path.lineTo(points[c * 2], points[c * 2 + 1]); last.path.closePath();
+      }
+    }
+    const edges = lines.length ? new Path2D() : null;
+    for (const [, ...v] of lines) v.forEach((n, i) => edges[i ? "lineTo" : "moveTo"](points[n * 2], points[n * 2 + 1]));
+    r.parts.push({ floor, flag, wanted, fills, edges });
+  }
+  return r;
+}
+const partShown = p => p.wanted > 1 ? p.wanted === 2 : p.flag < 0 || !state ? !p.wanted || p.flag < 0 : bit(state.bits, data.mapFlags + p.flag) === p.wanted;
+function makeMap(hash, rooms) {
+  const drawn = rooms.filter(r => r.parts.length), m = { hash, rooms, places: [], x0: Math.min(...drawn.map(r => r.x + r.x0)), z0: Math.min(...drawn.map(r => r.z + r.z0)), x1: Math.max(...drawn.map(r => r.x + r.x1)), z1: Math.max(...drawn.map(r => r.z + r.z1)), view: null };
+  m.floors = [...new Set(rooms.flatMap(r => r.parts.map(p => p.floor)))].sort((a, b) => b - a); m.floor = m.floors.includes(0) ? 0 : m.floors[0];
+  maps.push(m); return m;
+}
+const family = stage => stageName(stage).replace(/^(D_MN\d\d).*/, "$1"); // the bosses' stages are on their dungeon's map
+const homes = new Map(), homeOf = (stage, number) => homes.get(family(stage) + ":" + number);
+async function loadData() {
+  data = JSON.parse(new TextDecoder().decode(await get(versioned("/data"))));
+  world = makeMap("map", data.world.map(([stage, number, , x, z, mx, mz, turn, name, shape]) => Object.assign(room(stage, number, [mx, mz, turn], x, z, shape), { name })));
+  dungeons = data.dungeons.map(([table, name, door, rooms], i) => Object.assign(makeMap("dungeons/" + i, rooms.map(([s, n, , , mx, mz, turn, shape]) => room(s, n, [mx, mz, turn], 0, 0, shape))), { i, name, door }));
+  insides = data.insides.filter(i => i[3].length).map(([stage, number, door, list], i) => {
+    const rooms = list.map(([s, n, , , mx, mz, turn, shape]) => room(s, n, [mx, mz, turn], 0, 0, shape));
+    if (rooms.length > 9) spread(rooms);
+    return Object.assign(makeMap("insides/" + i, rooms), { i, stage, number, door });
+  });
+  for (const m of maps) for (const r of m.rooms) homes.set(family(r.stage) + ":" + r.number, { m, r });
+  data.places.forEach(([kind, item, stage, number, x, y, z, floor], id) => {
+    const home = homeOf(stage, number); if (!home) return;
+    const p = { id, kind, item, home: home.m, x: home.r.x + x, z: home.r.z + z, floor, r: home.r };
+    const door = home.m !== world && home.m.door; p.inside = home.m !== world; p.wx = p.inside ? door ? door[0] : null : p.x; p.wz = p.inside ? door ? door[1] : null : p.z;
+    home.m.places.push(p); places.push(p);
+  });
+  const seen = {}; // the ones with the same name get a number
+  for (const m of insides) { const n = HOUSES[stageName(m.stage) + ":" + m.number]; m.names = n || [stageName(m.stage), stageName(m.stage)]; seen[m.names[0]] = (seen[m.names[0]] || 0) + 1; m.nth = seen[m.names[0]]; }
+  for (const m of insides) m.many = seen[m.names[0]] > 1;
+  refresh(); route();
+}
+function spread(rooms) { // the Cave of Ordeals has all its rooms in the same four spots: in rows, from the first to the last
+  const w = Math.max(...rooms.map(r => r.x1 - r.x0)) * 1.1, h = Math.max(...rooms.map(r => r.z1 - r.z0)) * 1.1;
+  rooms.forEach((r, i) => { r.x = i % 10 * w - r.x0; r.z = Math.floor(i / 10) * h - r.z0; r.label = String(r.number + 1); });
+}
+const insideName = m => m.names[t === TEXT.es ? 1 : 0] + (m.many ? " " + m.nth : "");
+const mapName = m => m === world ? t.map : m.i !== undefined && m.names ? insideName(m) : m.name || t.dungeons;
+const areaAt = door => { const r = door && world.rooms.find(r => r.stage === door[2] && r.number === door[3]); return r ? r.name : ""; };
+const itemName = i => i >= 0xC0 && i <= 0xD7 ? (data.names[i] || "").replace(/\s*\(\s*\)\s*$/, "") + (i & 1 ? " ♀" : " ♂") : data.names[i]; // the disc has the sign as a drawing
+function placeTitle(p) { return p.kind === POES ? t.poe : p.kind === SKILLS ? t.skill : itemName(p.item) || (p.kind === RUPEES ? t.kinds[RUPEES] : t.kinds[p.kind] || t.unknown); }
+const RUPEE = [0, 1, 5, 10, 20, 50, 100, 200], AMOUNT = { 0x0A:5, 0x0B:10, 0x0C:20, 0x0D:30, 0x0E:10, 0x0F:20, 0x10:30, 0x12:50, 0x16:5, 0x17:10, 0x18:20, 0x19:30, 0x1A:5, 0x1B:10, 0x1C:20, 0x1D:30 };
+const BASE = i => i <= 0x0D ? 0x70 : i <= 0x11 ? 0x43 : i === 0x12 ? 0x4B : i <= 0x19 ? 0x71 : 0x72;
+function titled(p) {
+  if (p.kind === RUPEES) return t.kinds[RUPEES] + " ×" + RUPEE[p.item];
+  if (AMOUNT[p.item]) return (p.item >= 0x0E && p.item <= 0x12 ? data.names[p.item] || t.kinds[SUPPLIES] : data.names[BASE(p.item)] || t.kinds[SUPPLIES]) + " ×" + AMOUNT[p.item];
+  return placeTitle(p);
+}
+const placeIcon = p => p.kind === POES ? "poe" : p.kind === SKILLS ? "wolf" : p.item;
+const placeWhere = p => p.inside ? [mapName(p.home), areaAt(p.home.door)].filter((v, i, a) => v && a.indexOf(v) === i).join(" · ") : p.r.name;
+function refresh() { if (state && state.game) for (const p of places) p.got = !!bit(state.bits, p.id); }
+const visible = p => shown[p.kind] && (!hideFound || !p.got);
+const complete = m => m.places.every(p => p.got), tally = (list, sep = "/") => list.filter(p => p.got).length + sep + list.length;
+const caveShown = m => m.places.length ? !hideFound || !complete(m) : showEmpty;
+
+// ---- where the page is: #map, #dungeons, #dungeons/1, #insides, #insides/12, #items ----
+let here = null; // the map being shown when it is not the world
+function route() {
+  const [name, id] = location.hash.slice(1).split("/"), next = ["map", "dungeons", "insides", "items"].includes(name) ? name : "map";
+  const one = data && id !== undefined ? (next === "dungeons" ? dungeons : next === "insides" ? insides : [])[+id] || null : null;
+  if (tab !== next || here !== one) {
+    flight++; shownMap() && (shownMap().view = { ...view });
+    tab = next; here = one;
+    if (chosen && tab !== "map" && chosen.home !== here) { chosen = null; same = []; }
+    $("body").scrollTop = 0;
+    if (chosen && here) here.floor = chosen.floor;
+    useView();
+    if (chosen && !here) fly(chosen.wx, chosen.wz, Math.max(view.k, fit() * 5));
+  } else useView();
+  drawAll();
+}
+const open = (hash, p) => { chosen = p || null; same = []; if (location.hash === "#" + hash) route(); else location.hash = hash; };
+window.addEventListener("hashchange", () => route());
+
+// ---- the map ----
+const canvas = $("map"), g = canvas.getContext("2d"), view = { x: 0, z: 0, k: 0 };
+let clusters = [], dirty = false, flight = 0, follow = false;
+const shownMap = () => here || world, size = () => [canvas.clientWidth, canvas.clientHeight];
+const fit = () => { const m = shownMap(), [w, h] = size(), side = here && here.floors.length > 1 ? 144 : 24; return Math.min(Math.max(80, w - side) / (m.x1 - m.x0), Math.max(80, h - 110) / (m.z1 - m.z0)); };
+const most = () => Math.max(0.12, fit() * 3);
+function useView() {
+  const m = shownMap(); if (!m || !size()[0]) return;
+  if (m.view) Object.assign(view, m.view); else { Object.assign(view, { x: (m.x0 + m.x1) / 2, z: (m.z0 + m.z1) / 2, k: fit() }); const s = !here && linkSpot(); if (s) Object.assign(view, { x: s.x, z: s.z, k: fit() * 4 }); m.view = { ...view }; }
+  limit();
+}
+function limit() { const m = shownMap(); if (!m) return; view.k = Math.min(most(), Math.max(fit() * 0.8, view.k)); view.x = Math.min(m.x1, Math.max(m.x0, view.x)); view.z = Math.min(m.z1, Math.max(m.z0, view.z)); }
+const toScreen = (x, z) => { const [w, h] = size(); return [(x - view.x) * view.k + w / 2, (z - view.z) * view.k + h / 2]; };
+function zoomAt(f, sx, sy) {
+  if (!shownMap()) return;
+  const [w, h] = size(), x = view.x + (sx - w / 2) / view.k, z = view.z + (sy - h / 2) / view.k;
+  view.k = Math.min(most(), Math.max(fit() * 0.8, view.k * f)); view.x = x - (sx - w / 2) / view.k; view.z = z - (sy - h / 2) / view.k; limit(); paint();
+}
+function fly(x, z, k) {
+  const from = { ...view }, start = performance.now(), run = ++flight, time = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 400;
+  const step = now => {
+    if (run !== flight) return;
+    const a = Math.min(1, Math.max(0, (now - start) / time)), e = 1 - (1 - a) ** 3;
+    view.x = from.x + (x - from.x) * e; view.z = from.z + (z - from.z) * e; view.k = from.k + (k - from.k) * e;
+    limit(); paint(); if (a < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function linkHome() { if (!playing() || !pos || !pos.game) return null; const i = data.stages.findIndex(s => s[0] === pos.s); return i < 0 ? null : homeOf(i, pos.r) || null; }
+function linkFloor(home) { // the game's own rule (dMapInfo_c::calcFloorNo)
+  const [, gap, up, down] = data.stages[home.r.stage], f = Math.floor(pos.y / gap), own = home.r.parts.map(p => p.floor);
+  if (!gap || !own.length) return 0;
+  return Math.min(Math.max(...own), Math.max(Math.min(...own), pos.y >= 0.5 * (2 * f * gap + up + gap - down) ? f + 1 : f));
+}
+function linkSpot() { // on the map shown: exact, or the door he went in by
+  const home = linkHome(); if (!home) return null;
+  if (home.m === shownMap()) { // some rooms are turned and moved on the map
+    const r = home.r, s = Math.sin(r.turn * Math.PI / 32768), c = Math.cos(r.turn * Math.PI / 32768);
+    return { x: r.x + r.moveX + pos.x * c + pos.z * s, z: r.z + r.moveZ + pos.z * c - pos.x * s, turn: r.turn, exact: true, floor: linkFloor(home) };
+  }
+  return !here && home.m.door ? { x: home.m.door[0], z: home.m.door[1], exact: false } : null;
+}
+function paint() { if (!dirty) { dirty = true; requestAnimationFrame(draw); } }
+function tick(x, y) {
+  g.beginPath(); g.arc(x, y, 8, 0, 7); g.fillStyle = "#2f8f46"; g.fill(); g.lineWidth = 1.5; g.strokeStyle = "#fff"; g.stroke();
+  g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x - 1, y + 3); g.lineTo(x + 4, y - 3); g.lineWidth = 2; g.stroke();
+}
+function arrow(s) { // Link, turned as he is; see-through where only the door is known
+  const [x, y] = toScreen(s.x, s.z);
+  g.save(); g.translate(x, y); g.globalAlpha = s.exact && (!here || s.floor === here.floor) ? 1 : 0.6; g.beginPath();
+  if (s.exact) { g.rotate(-(pos.a + s.turn) * Math.PI / 32768); g.moveTo(0, 15); g.lineTo(10, -10); g.lineTo(0, -4); g.lineTo(-10, -10); g.closePath(); } else g.arc(0, 0, 9, 0, 7);
+  g.fillStyle = "#ffe14d"; g.fill(); g.lineWidth = 3; g.lineJoin = "round"; g.strokeStyle = "#241c08"; g.stroke(); g.restore();
+}
+function marks() {
+  if (here) return here.places.filter(p => (!hideFound || !p.got || p === chosen)).map(p => ({ x: p.x, z: p.z, icon: placeIcon(p), got: p.got, place: p, faint: p.floor !== here.floor && p !== chosen }));
+  if (tab === "dungeons") return dungeons.filter(d => d.door).map(d => ({ x: d.door[0], z: d.door[1], icon: DUNGEON_ICON[d.i], got: complete(d), hash: d.hash }));
+  if (tab === "insides") return insides.filter(m => m.door && caveShown(m)).map(m => ({ x: m.door[0], z: m.door[1], icon: m.places.length ? placeIcon(m.places.find(p => !p.got) || m.places[0]) : "door", got: complete(m), hash: m.hash }));
+  return places.filter(p => p.wx !== null && (visible(p) || p === chosen)).map(p => ({ x: p.wx, z: p.wz, icon: placeIcon(p), got: p.got, place: p }));
+}
+function drawRoom(r, dpr, w, h, floor) {
+  const [ox, oy] = toScreen(r.x, r.z), k = view.k;
+  if (ox + r.x1 * k < 0 || oy + r.z1 * k < 0 || ox + r.x0 * k > w || oy + r.z0 * k > h) return;
+  g.setTransform(k * dpr, 0, 0, k * dpr, ox * dpr, oy * dpr);
+  for (const p of r.parts) {
+    if (floor !== null && p.floor !== floor || !partShown(p)) continue;
+    for (const f of p.fills) { g.fillStyle = g.strokeStyle = GROUND[f.type]; g.fill(f.path); g.lineWidth = 0.7 / k; g.stroke(f.path); } // the stroke closes the seams between triangles
+    if (p.edges) { g.strokeStyle = EDGE; g.lineWidth = 1.2 / k; g.lineJoin = "round"; g.stroke(p.edges); }
+  }
+}
+function draw() {
+  dirty = false;
+  const [w, h] = size(), dpr = devicePixelRatio || 1, m = shownMap();
+  if (!w || !h) return;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#141a1c"; g.fillRect(0, 0, w, h);
+  if (!m) return;
+  if (!view.k) useView();
+  if (here && here.floors.length > 1) { // the other floors, dimmed all at once
+    for (const f of here.floors) if (f !== here.floor) for (const r of m.rooms) drawRoom(r, dpr, w, h, f);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1 - FAINT; g.fillStyle = "#141a1c"; g.fillRect(0, 0, w, h); g.globalAlpha = 1;
+  }
+  for (const r of m.rooms) drawRoom(r, dpr, w, h, here ? here.floor : null);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.textAlign = "center"; g.textBaseline = "middle";
+  if (m === world) { // the names, once for each area, while there is room for them
+    const areas = new Map();
+    for (const r of world.rooms) { const a = areas.get(r.name) || { x: 0, z: 0, n: 0 }, s = (r.x1 - r.x0) * (r.z1 - r.z0); a.x += (r.x + (r.x0 + r.x1) / 2) * s; a.z += (r.z + (r.z0 + r.z1) / 2) * s; a.n += s; areas.set(r.name, a); }
+    g.font = "600 14px system-ui"; g.lineWidth = 4; g.lineJoin = "round"; g.strokeStyle = "#141a1ccc"; g.fillStyle = "#efe9da";
+    const put = [];
+    for (const [name, a] of areas) {
+      const [x, y] = toScreen(a.x / a.n, a.z / a.n), wide = g.measureText(name).width / 2 + 6;
+      if (!name || !a.n || put.some(q => Math.abs(q.x - x) < q.wide + wide && Math.abs(q.y - y) < 18)) continue;
+      put.push({ x, y, wide }); g.strokeText(name, x, y); g.fillText(name, x, y);
+    }
+  } else for (const r of m.rooms) if (r.label) { const [x, y] = toScreen(r.x + r.x0, r.z + r.z0); g.font = "600 12px system-ui"; g.fillStyle = "#a8b2ae"; g.fillText(r.label, x + 8, y + 8); }
+  // Markers closer than a finger's width share one.
+  clusters = [];
+  if (playing()) for (const p of marks()) {
+    const [x, y] = toScreen(p.x, p.z);
+    if (x < -40 || y < -40 || x > w + 40 || y > h + 40) continue;
+    const into = clusters.find(c => Math.hypot(c.x - x, c.y - y) < 30 && c.faint === !!p.faint);
+    if (into) into.all.push(p); else clusters.push({ x, y, all: [p], faint: !!p.faint });
+  }
+  clusters.sort((a, b) => b.faint - a.faint);
+  for (const c of clusters) {
+    const p = c.all.find(m => m.place && m.place === chosen) || c.all.find(m => !m.got) || c.all[0], on = !!p.place && p.place === chosen, i = icons[p.icon], got = c.all.every(q => q.got);
+    g.globalAlpha = c.faint ? 0.35 : got ? 0.75 : 1;
+    g.beginPath(); g.arc(c.x, c.y, on ? 21 : 16, 0, 7); g.fillStyle = "#141a1cee"; g.fill(); g.lineWidth = on ? 3 : 1.5; g.strokeStyle = on ? "#fff" : "#dcb962"; g.stroke();
+    if (i) { const s = (on ? 34 : 25) / Math.max(i.c.width, i.c.height); g.imageSmoothingQuality = "high"; g.drawImage(i.c, c.x - i.c.width * s / 2, c.y - i.c.height * s / 2, i.c.width * s, i.c.height * s); }
+    if (c.all.length > 1) {
+      g.font = "600 12px system-ui"; const n = String(c.all.length), bw = Math.max(18, g.measureText(n).width + 8);
+      g.fillStyle = "#dcb962"; g.beginPath(); g.roundRect(c.x + 6, c.y - 22, bw, 17, 8); g.fill(); g.fillStyle = "#141a1c"; g.fillText(n, c.x + 6 + bw / 2, c.y - 13);
+    }
+    if (got) tick(c.x + 12, c.y + 12);
+    g.globalAlpha = 1;
+  }
+  const s = linkSpot(); if (s) arrow(s);
+}
+
+// ---- moving the map ----
+const fingers = new Map();
+let moved = 0;
+canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.offsetX, e.offsetY]); if (fingers.size === 1) moved = 0; flight++; canvas.classList.add("drag"); });
+canvas.addEventListener("pointermove", e => {
+  const old = fingers.get(e.pointerId);
+  if (!old) { canvas.style.cursor = hit(e.offsetX, e.offsetY) ? "pointer" : ""; return; }
+  const now = [e.offsetX, e.offsetY], other = [...fingers].find(f => f[0] !== e.pointerId), half = other ? 2 : 1;
+  moved += Math.abs(now[0] - old[0]) + Math.abs(now[1] - old[1]);
+  if (moved > 6 && follow) { follow = false; labels(); }
+  fingers.set(e.pointerId, now);
+  if (!view.k) return;
+  view.x -= (now[0] - old[0]) / view.k / half; view.z -= (now[1] - old[1]) / view.k / half;
+  if (other) { const o = other[1]; zoomAt(Math.hypot(now[0] - o[0], now[1] - o[1]) / Math.max(1, Math.hypot(old[0] - o[0], old[1] - o[1])), (now[0] + o[0]) / 2, (now[1] + o[1]) / 2); }
+  limit(); paint();
+});
+const lift = e => { if (!fingers.delete(e.pointerId)) return; canvas.classList.remove("drag"); if (e.type === "pointerup" && !fingers.size && moved <= 6) press(e.offsetX, e.offsetY); };
+canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);
+canvas.addEventListener("wheel", e => { e.preventDefault(); flight++; zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)), e.offsetX, e.offsetY); }, { passive: false });
+new ResizeObserver(() => { limit(); paint(); }).observe($("stage"));
+const hit = (x, y) => [...clusters].reverse().find(c => Math.hypot(c.x - x, c.y - y) < 21);
+function press(x, y) {
+  const c = hit(x, y); if (!c) return;
+  const [p] = c.all, together = c.all.every(q => Math.hypot(q.x - p.x, q.z - p.z) * most() < 24);
+  if (together || view.k >= most() * 0.99) { const all = c.all.filter(m => m.place).map(m => m.place); if (all.length) choose(all[0], all, false); else if (p.hash) open(p.hash); return; }
+  const xs = c.all.map(q => q.x), zs = c.all.map(q => q.z);
+  fly((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2, Math.min(most(), view.k * 2.4));
+}
+function goLink() { // to the map he is on, then to him
+  const home = linkHome(); if (!home) return;
+  follow = true;
+  if (home.m !== shownMap()) { open(home.m.hash); }
+  if (home.m !== world && home.m.floors.length > 1) home.m.floor = linkFloor(home);
+  const s = linkSpot(); if (s) fly(s.x, s.z, Math.max(view.k, here ? fit() : fit() * 4));
+  drawAll();
+}
+
+// ---- the panel ----
+function choose(p, together, go) {
+  chosen = p; same = (together || []).filter(q => q !== p); follow = false;
+  if (p && here) here.floor = p.floor;
+  if (go && p) { if (here) fly(p.x, p.z, Math.max(view.k, fit() * 1.5)); else if (p.wx !== null) fly(p.wx, p.wz, Math.max(view.k, fit() * 5)); }
+  if (p) $("body").scrollTop = 0;
+  labels(); drawFloors(); paint(); drawCard(); markRow();
+}
+function ticked() { const e = make("span", "tick", "✓"); e.title = t.got; e.setAttribute("role", "img"); e.setAttribute("aria-label", t.got); return e; }
+const button = (cls, text, act) => { const b = make("button", cls, text); b.onclick = act; return b; };
+function group(list, key, title, count, content) {
+  const b = make("button", "group", ...title, make("small", "", count));
+  const set = () => { b.setAttribute("aria-expanded", String(!folded[key])); content.hidden = !!folded[key]; };
+  b.onclick = () => { folded[key] = !folded[key]; keep(); set(); }; set(); list.append(make("h2", "", b), content);
+}
+function row(p) {
+  const b = make("button", "row" + (p.got ? " got" : ""), icon(placeIcon(p)), make("span", "", make("b", "", titled(p)), make("small", "", here ? here.floors.length > 1 ? t.floor(p.floor) : t.kinds[p.kind] : placeWhere(p))));
+  if (p.got) b.append(ticked());
+  b.dataset.place = p.id; b.onclick = () => choose(p, null, true); return make("li", "", b);
+}
+const markRow = () => document.querySelectorAll(".row").forEach(b => b.setAttribute("aria-current", String(!!chosen && +b.dataset.place === chosen.id)));
+function drawCard() {
+  const card = $("card"), p = chosen; card.hidden = !p || tab === "items"; if (card.hidden) return;
+  const x = button("close", "×", () => choose(null)); x.setAttribute("aria-label", t.close);
+  card.replaceChildren(make("div", "top", icon(placeIcon(p), "big"), make("div", "", make("b", "", titled(p)), make("div", "note", placeWhere(p))), x));
+  if (p.got) card.append(make("div", "note", t.got));
+  if (p.inside && !here) card.append(make("div", "note", t.inside), button("go", t.see, () => open(p.home.hash, p)));
+  if (here && p.wx !== null) card.append(button("go", t.onMap, () => open("map", p)));
+  if (same.length) card.append(make("h2", "", t.spot), make("ul", "", ...same.map(row)));
+}
+function refill(box, parts) { const focus = [...box.children].indexOf(document.activeElement); box.replaceChildren(...parts); if (focus >= 0 && box.children[focus]) box.children[focus].focus(); }
+function drawChips() {
+  $("chips").hidden = tab !== "map"; if (tab !== "map") return;
+  const any = shown.some(Boolean);
+  refill($("chips"), [...ORDER.map(kind => {
+    const all = places.filter(p => p.kind === kind), b = make("button", "", icon(KIND_ICON[kind]), t.kinds[kind] + (playing() ? " " + tally(all) : ""));
+    b.setAttribute("aria-pressed", shown[kind]); b.onclick = () => { shown[kind] = !shown[kind]; keep(); drawAll(); }; return b;
+  }), button("plain", any ? t.nothing : t.all, () => { shown = shown.map(() => !any); keep(); drawAll(); })]);
+}
+function drawFloors() {
+  const many = here && here.floors.length > 1; $("floors").hidden = !many; if (!many) return;
+  const home = linkHome(), link = home && home.m === here ? linkFloor(home) : null;
+  refill($("floors"), here.floors.map(f => {
+    const own = here.places.filter(p => p.floor === f), b = make("button", own.length && own.every(p => p.got) ? "done" : "", (link === f ? "◎ " : "") + t.floor(f), make("small", "", own.length ? tally(own) : "–"));
+    b.setAttribute("aria-pressed", String(f === here.floor)); b.onclick = () => { here.floor = f; follow = false; labels(); drawFloors(); paint(); }; return b;
+  }));
+}
+function check(text, value, set) { const box = make("input"); box.type = "checkbox"; box.checked = value; box.onchange = () => { set(box.checked); keep(); drawAll(); }; return make("label", "all", box, text); }
+const hide = () => check(t.found, hideFound, v => { hideFound = v; });
+function entry(picture, title, note, m) {
+  const done = m.places.length > 0 && complete(m), b = make("button", "row" + (done ? " got" : ""), picture, make("span", "", make("b", "", title), make("small", "", note)));
+  b.append(done ? ticked() : make("span", "left", m.places.length ? tally(m.places) : "")); b.onclick = () => open(m.hash); return make("li", "", b);
+}
+function drawList() {
+  const list = $("list"); list.replaceChildren();
+  if (!data) { list.append(make("p", "note", meta ? t.loading : t.connecting)); return; }
+  if (!playing()) { list.append(make("p", "note", t.title)); return; }
+  if (tab === "items") { drawItems(list); return; }
+  if (here) {
+    list.append(button("back", "‹ " + t.back, () => open(tab)), make("div", "title", mapName(here)), make("p", "note", areaAt(here.door)));
+    const rows = [...here.places].sort((a, b) => !!a.got - !!b.got || a.kind - b.kind || a.id - b.id).filter(p => !hideFound || !p.got);
+    if (!here.places.length) list.append(make("p", "note", t.empty));
+    else list.append(hide(), rows.length ? make("ul", "", ...rows.map(row)) : make("p", "note", t.complete));
+  } else if (tab === "dungeons") {
+    list.append(make("ul", "", ...dungeons.map(d => entry(icon(DUNGEON_ICON[d.i], "big"), mapName(d), areaAt(d.door), d))));
+  } else if (tab === "insides") {
+    list.append(make("p", "note", t.insidesNote), hide(), check(t.also, showEmpty, v => { showEmpty = v; }));
+    const zones = {}; for (const m of insides.filter(caveShown)) (zones[areaAt(m.door)] = zones[areaAt(m.door)] || []).push(m);
+    for (const z of Object.keys(zones).sort((a, b) => a.localeCompare(b)))
+      group(list, "zone" + z, [z], tally(zones[z].flatMap(m => m.places)), make("ul", "", ...zones[z].map(m => { const p = m.places.find(p => !p.got) || m.places[0]; return entry(icon(p ? placeIcon(p) : "door"), insideName(m), p ? [...new Set(m.places.map(titled))].slice(0, 4).join(", ") : t.empty, m); })));
+  } else {
+    list.append(hide()); if (!shown.some(Boolean)) list.append(make("p", "note", t.off));
+    for (const kind of ORDER) if (shown[kind]) {
+      const all = places.filter(p => p.kind === kind), rows = all.filter(visible).map(p => [placeWhere(p), p]).sort((a, b) => a[0].localeCompare(b[0]) || a[1].id - b[1].id);
+      group(list, "kind" + kind, [icon(KIND_ICON[kind]), t.kinds[kind]], tally(all, " / "), rows.length ? make("ul", "", ...rows.map(r => row(r[1]))) : make("p", "note", t.complete));
+    }
+    list.append(make("p", "note", t.gifts));
+  }
+  markRow();
+}
+function slot(id, have) { const e = make("div", "slot" + (have ? "" : " none"), icon(id, "big"), itemName(id) || t.unknown); if (have) e.append(ticked()); return e; }
+function drawItems(list) {
+  for (const [key, slots] of Object.entries(SLOTS)) {
+    const cells = slots.map(s => { const have = s.filter(owned).pop(); return [have !== undefined, slot(have === undefined ? s[0] : have, have !== undefined)]; });
+    group(list, key, [t[key]], cells.filter(c => c[0]).length + " / " + cells.length, make("div", "slots", ...cells.map(c => c[1])));
+    if (key === "gear") { const b = state.items.filter(i => i >= 0x60 && i <= 0x7F && !(i >= 0x70 && i <= 0x72)); if (b.length) group(list, "bottles", [t.bottles], b.length + " / 4", make("div", "slots", ...b.map(i => slot(i, true)))); }
+  }
+}
+const HEART = "M12 21C5 15 2 11.500 2 7.800 2 4.600 4.400 2.500 7.200 2.500 9.200 2.500 11 3.600 12 5.400 13 3.600 14.800 2.500 16.800 2.500 19.600 2.500 22 4.600 22 7.800 22 11.500 19 15 12 21Z";
+function drawHeader() {
+  const s = $("status"); s.className = link === "live" ? "live" : link === "lost" ? "lost" : ""; s.textContent = t[link];
+  $("hearts").replaceChildren(); $("counts").replaceChildren(); if (!playing()) return;
+  let html = ""; // a heart is four quarters of life, and five pieces of the most
+  for (let i = 0; i < Math.floor(state.lifeMax / 5); i++) { const part = Math.min(4, Math.max(0, state.life - i * 4)); html += `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}" fill="#4a3236" stroke="#c9a" stroke-width="1"/><path d="${HEART}" fill="#e0414d" style="clip-path:inset(0 ${100 - part * 25}% 0 0)"/></svg>`; }
+  $("hearts").innerHTML = html;
+  const add = (id, text, title) => { const e = make("span", "", icon(id), String(text)); e.title = title; $("counts").append(e); };
+  add(0x21, state.lifeMax % 5 + "/5", t.pieces); add(0x01, state.rupees + "/" + state.rupeesMax, t.kinds[RUPEES]); add("poe", state.poes, t.kinds[POES]);
+  if (owned(0x43)) add(0x43, state.arrows.join("/"), data.names[0x43]);
+  if (linkHome() && dungeons.includes(linkHome().m)) add(0x20, state.keys, data.names[0x20]);
+}
+function drawWhere() { const home = linkHome(); $("where").textContent = !home ? "" : home.m === world ? home.r.name : [mapName(home.m), areaAt(home.m.door)].filter((v, i, a) => v && a.indexOf(v) === i).join(" · "); }
+function labels() {
+  document.documentElement.lang = t === TEXT.es ? "es" : "en";
+  for (const [id, key] of [["in", "zoomIn"], ["out", "zoomOut"], ["link", "link"]]) { $(id).title = t[key]; $(id).setAttribute("aria-label", t[key]); }
+  $("link").setAttribute("aria-pressed", String(follow));
+  for (const [id, key] of TABS) { $(id).textContent = t[key]; $(id).setAttribute("aria-selected", String(tab === key)); }
+}
+const TABS = [["tabMap", "map"], ["tabDungeons", "dungeons"], ["tabInsides", "insides"], ["tabItems", "items"]];
+function drawAll() { labels(); drawHeader(); drawChips(); drawFloors(); drawCard(); drawList(); drawWhere(); paint(); }
+for (const [id, key] of TABS) $(id).onclick = () => open(key);
+$("in").onclick = () => { flight++; zoomAt(1.6, ...size().map(v => v / 2)); }; $("out").onclick = () => { flight++; zoomAt(1 / 1.6, ...size().map(v => v / 2)); };
+$("link").onclick = $("where").onclick = goLink;
+sketch("poe", '<path d="M24 5c-9 0-14 7-14 15 0 10 3 13 1 22l7-4 6 5 6-5 7 4c-2-9 1-12 1-22 0-8-5-15-14-15z" fill="#b9a2ea" stroke="#5d478f" stroke-width="2"/><circle cx="18" cy="20" r="3.500" fill="#2a1c4a"/><circle cx="30" cy="20" r="3.500" fill="#2a1c4a"/>');
+sketch("wolf", '<path d="M8 6l9 8h14l9-8-1 17-6 10-9 10-9-10-6-10z" fill="#e6c14e" stroke="#7d5f14" stroke-width="2" stroke-linejoin="round"/><path d="M15 23l6 3-5 2zM33 23l-6 3 5 2z" fill="#3a2a05"/><path d="M21 36h6l-3 4z" fill="#3a2a05"/>');
+sketch("door", '<path d="M12 43V20a12 13 0 0 1 24 0v23z" fill="#6d5a41" stroke="#c8ab78" stroke-width="2"/><circle cx="31" cy="29" r="2" fill="#e8c465"/>');
+
+// ---- the game ----
+const events = new EventSource("/events"), on = (name, f) => events.addEventListener(name, e => f(JSON.parse(e.data)));
+events.onopen = () => { link = "live"; drawHeader(); };
+events.onerror = () => { link = "lost"; drawHeader(); };
+on("meta", m => {
+  if (meta && JSON.stringify(meta) !== JSON.stringify(m)) { location.reload(); return; }
+  const first = !meta; meta = m; t = TEXT[m.lang] || TEXT.en; if (first) { loadData(); loadIcons(); } drawAll();
+});
+on("state", s => { state = s; refresh(); drawAll(); });
+on("position", p => {
+  const old = linkHome(), first = !pos; pos = p; const home = linkHome();
+  if (first && world && !here) { world.view = null; useView(); }
+  if (old !== home || first) { drawWhere(); drawFloors(); drawHeader(); }
+  if (follow && home) {
+    if (home.m !== shownMap() || home.m !== world && home.m.floor !== linkFloor(home)) goLink();
+    else { const s = linkSpot(); fly(s.x, s.z, view.k); }
+  } else paint();
+});
+drawAll();
+</script>
+</body>
+</html>

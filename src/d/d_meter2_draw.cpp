@@ -41,6 +41,7 @@ namespace {
 f32 s_button_a_scale = 1.0f;
 f32 s_button_a_text_scale = 1.0f;
 int s_button_b_kind;
+bool s_sword_idle;  // Steam Deck buttons: the sword is shown dimmed while B does nothing
 f32 s_button_b_scale = 1.0f;
 f32 s_button_b_text_scale = 1.0f;
 
@@ -715,6 +716,19 @@ void dMeter2Draw_c::exec(u32 i_status) {
 #endif
 }
 
+#if TARGET_PC
+// Where the ammo count and the oil gauge go with the Steam Deck buttons.
+static void left_of_item(J2DPane* item, f32& left, f32& middle) {
+    left = FLT_MAX;
+    middle = 0.0f;
+    for (u8 corner = 0; corner < 4; corner++) {
+        const Vec vtx = item->getGlbVtx(corner);
+        left = std::min<f32>(left, vtx.x);
+        middle += vtx.y * 0.25f;
+    }
+}
+#endif
+
 void dMeter2Draw_c::draw() {
 #if TARGET_PC
     if (dusk::game_clock::is_presentation_frame()) {
@@ -750,6 +764,19 @@ void dMeter2Draw_c::draw() {
 
                 Vec vtx0 = mpItemXY[i]->getPanePtr()->getGlbVtx(0);
                 Vec vtx3 = mpItemXY[i]->getPanePtr()->getGlbVtx(3);
+
+#if TARGET_PC
+                if (dusk::button_style::isSteamDeck() && mpItemXYPane[i] != NULL) {
+                    // Left of the item: below it is where the text of A goes in this layout.
+                    f32 left, middle;
+                    left_of_item(mpItemXYPane[i], left, middle);
+                    const int digits = mpItemNumTex[i][2]->isVisible() ? 3 : 2;
+                    mpItemNumTex[i][j]->draw(left + temp_f30 * (j - digits),
+                                             middle - temp_f30 * 0.5f, temp_f30, temp_f30, false,
+                                             false, false);
+                    continue;
+                }
+#endif
 
                 mpItemNumTex[i][j]->draw(mItemParams[i].num_pos_x +
                                              (((vtx0.x + vtx3.x) * 0.5f) + (temp_f30 * j)),
@@ -2653,6 +2680,24 @@ void dMeter2Draw_c::drawButtonB(u8 i_action, bool param_1, f32 i_posX, f32 i_pos
     }
 
 #if TARGET_PC
+    // The disc takes the sword off B where it cannot be drawn, such as inside houses, while X and
+    // Y keep their items dimmed. With the Steam Deck buttons B does as X and Y.
+    s_sword_idle = false;
+    const u8 sword = dComIfGs_getSelectEquipSword();
+    if (dusk::button_style::isSteamDeck() && !dusk::getSettings().game.enableTouchControls &&
+        i_action == 0 && !daPy_py_c::checkNowWolf() && !isBButtonShow(true) &&
+        (sword == dItemNo_WOOD_STICK_e || sword == dItemNo_SWORD_e ||
+         sword == dItemNo_MASTER_SWORD_e || sword == dItemNo_LIGHT_SWORD_e))
+    {
+        mpScreen->search(MULTI_CHAR('item_b_n'))->show();
+        if (mButtonBItem != sword) {
+            mButtonBItem = sword;
+            changeTextureItemB(sword);
+        }
+        var_r31 = 1;
+        s_sword_idle = true;
+    }
+
     s_button_b_kind = var_r31;
     s_button_b_scale = var_f31;
     s_button_b_text_scale = var_f30;
@@ -3430,6 +3475,12 @@ void dMeter2Draw_c::setButtonIconBAlpha(u8 unused0, u32 unused1, bool param_2) {
                 var_r27 = g_drawHIO.mButtonXYBaseDimAlpha;
             }
 
+#if TARGET_PC
+            if (s_sword_idle) {
+                var_r25 = g_drawHIO.mButtonXYItemDimAlpha;
+            }
+#endif
+
             if (!DUSK_IF_ELSE(s_follow_b.light_on, param_2)) {
                 var_r26 = 0;
             }
@@ -3969,6 +4020,11 @@ void dMeter2Draw_c::drawKanteraMeter(u8 i_button, f32 i_alphaRate) {
     mpKanteraMeter[i_button]->setPos(((vtx0.x + vtx3.x) * 0.5f) + 9.0f * oilUserScale + sp10[i_button],
                                      vtx3.y + sp8[i_button]);
     mpKanteraMeter[i_button]->setScale(0.6f * oilUserScale, 0.6f * oilUserScale);
+    if (dusk::button_style::isSteamDeck() && mpItemXYPane[i_button] != NULL) {
+        f32 left, middle;
+        left_of_item(mpItemXYPane[i_button], left, middle);
+        mpKanteraMeter[i_button]->setPos(left - 13.0f * oilUserScale, middle);
+    }
 #else
     mpKanteraMeter[i_button]->setPos(((vtx0.x + vtx3.x) * 0.5f) + 9.0f + sp10[i_button],
                                      vtx3.y + sp8[i_button]);

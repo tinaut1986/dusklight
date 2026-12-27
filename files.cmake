@@ -1693,6 +1693,12 @@ set(DUSK_FILES
         src/dusk/ui/window.cpp
         src/dusk/ui/window.hpp
         src/dusk/version.cpp
+        src/dusk/web_guide/guide_data.cpp
+        src/dusk/web_guide/guide_data.hpp
+        src/dusk/web_guide/local_address.cpp
+        src/dusk/web_guide/local_address.hpp
+        src/dusk/web_guide/web_guide.cpp
+        src/dusk/web_guide/web_guide.hpp
         src/dusk/utilities.cpp
         src/helpers/batch.cpp
         src/helpers/offset_ptr.cpp

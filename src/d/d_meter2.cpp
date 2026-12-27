@@ -1667,6 +1667,15 @@ void dMeter2_c::moveButtonB() {
         draw_buttonB = true;
     }
 
+#if TARGET_PC
+    // Whether B shows a sword it cannot use depends on this too (Steam Deck buttons).
+    static bool s_drawnAsWolf = false;
+    if (s_drawnAsWolf != (field_0x128 != 0)) {
+        s_drawnAsWolf = field_0x128 != 0;
+        draw_buttonB = true;
+    }
+#endif
+
     if (draw_buttonB) {
         mpMeterDraw->drawButtonB(mAStatus, field_0x128 == 0, field_0x148[0], field_0x150[0],
                                  field_0x148[1], field_0x150[1], field_0x158, var_r29);
