@@ -74,6 +74,7 @@ const Rml::String kDocumentSource = R"RML(
         </disc-info>
         <version-info class="intro-item delay-6">
             <version-label><span id="version-label-text">Version</span> <version-number id="version-text"></version-number></version-label>
+            <fork-credit>Fork by Tinaut1986</fork-credit>
             <update-status id="update-status">
                 <update-message id="update-message"></update-message>
                 <button id="update-download">
