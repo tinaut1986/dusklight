@@ -1295,26 +1295,6 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
         leftPane.add_section(tr_str("settings.section.general"));
         addOption(tr_str("settings.gameplay.mirror_mode"), getSettings().game.enableMirrorMode,
             tr_str("settings.gameplay.mirror_mode_help"));
-        addOption(tr_str("settings.gameplay.minimal_hud"), getSettings().game.minimalHUD,
-            tr_str("settings.gameplay.minimal_hud_help"));
-        config_percent_select(leftPane, rightPane, getSettings().game.hudScale,
-            tr_str("settings.gameplay.hud_scale"),
-            tr_str("settings.gameplay.hud_scale_help"),
-            50, 200, 5,
-            [] { return getSettings().game.minimalHUD.getValue(); });
-        config_percent_select(leftPane, rightPane, getSettings().game.dialogScale,
-            tr_str("settings.gameplay.dialog_scale"),
-            tr_str("settings.gameplay.dialog_scale_help"),
-            50, 100, 5);
-        config_percent_select(leftPane, rightPane, getSettings().game.textScale,
-            tr_str("settings.gameplay.text_scale"),
-            tr_str("settings.gameplay.text_scale_help"),
-            50, 100, 5);
-        config_percent_select(leftPane, rightPane, getSettings().game.hudMargin,
-            tr_str("settings.gameplay.hud_margin"),
-            tr_str("settings.gameplay.hud_margin_help"),
-            0, 100, 10,
-            [] { return getSettings().game.minimalHUD.getValue(); });
         addSpeedrunDisabledOption(tr_str("settings.gameplay.increased_draw_distance"), getSettings().game.noActorDistanceCull,
             tr_str("settings.gameplay.increased_draw_distance_help"));
         addOption(tr_str("settings.gameplay.restore_wii_glitches"), getSettings().game.restoreWiiGlitches,
@@ -1728,6 +1708,29 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                 .isDisabled = [] { return !getSettings().game.showInputViewer; },
             });
         leftPane.add_section(tr_str("settings.section.game_section"));
+        config_bool_select(leftPane, rightPane, getSettings().game.minimalHUD,
+            {
+                .key = tr_str("settings.gameplay.minimal_hud"),
+                .helpText = tr_str("settings.gameplay.minimal_hud_help"),
+            });
+        config_percent_select(leftPane, rightPane, getSettings().game.hudScale,
+            tr_str("settings.gameplay.hud_scale"),
+            tr_str("settings.gameplay.hud_scale_help"),
+            50, 200, 5,
+            [] { return getSettings().game.minimalHUD.getValue(); });
+        config_percent_select(leftPane, rightPane, getSettings().game.dialogScale,
+            tr_str("settings.interface.dialog_scale"),
+            tr_str("settings.interface.dialog_scale_help"),
+            50, 100, 5);
+        config_percent_select(leftPane, rightPane, getSettings().game.textScale,
+            tr_str("settings.interface.text_scale"),
+            tr_str("settings.interface.text_scale_help"),
+            50, 100, 5);
+        config_percent_select(leftPane, rightPane, getSettings().game.hudMargin,
+            tr_str("settings.gameplay.hud_margin"),
+            tr_str("settings.gameplay.hud_margin_help"),
+            0, 100, 10,
+            [] { return getSettings().game.minimalHUD.getValue(); });
         leftPane.register_control(
             leftPane.add_select_button({
                 .key = tr_str("settings.interface.menu_scaling"),
