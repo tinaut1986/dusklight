@@ -7,6 +7,70 @@
 #include "JSystem/JUtility/JUTResource.h"
 #include <cstring>
 
+#if TARGET_PC
+#include <algorithm>
+#include "dusk/settings.h"
+#endif
+
+#if TARGET_PC
+static constexpr u8 kOwnTextScale = 0x80;  // in mFlags, where the game uses the low four bits
+
+f32 J2DTextBox::textScale() {
+    return std::clamp(dusk::getSettings().game.textScale.getValue(), 0.5f, 1.0f);
+}
+
+void J2DTextBox::applyTextScale(bool resize) {
+    if (mFlags & kOwnTextScale) {
+        return;
+    }
+    mFlags |= kOwnTextScale;
+    if (!resize) {
+        return;
+    }
+    const f32 scale = textScale();
+    mFontSizeX *= scale;
+    mFontSizeY *= scale;
+    mCharSpacing *= scale;
+    mLineSpacing *= scale;
+}
+
+f32 J2DTextBox::drawnTextScale(f32& fixedX, f32& fixedY) const {
+    fixedX = fixedY = 0.0f;
+    if (mFlags & kOwnTextScale) {
+        return 1.0f;
+    }
+    const f32 width = mBounds.f.x - mBounds.i.x;
+    const f32 height = mBounds.f.y - mBounds.i.y;
+    if (getHBinding() == HBIND_CENTER) {
+        fixedX = width * 0.5f;
+    } else if (getHBinding() == HBIND_RIGHT) {
+        fixedX = width;
+    }
+    // The middle of the first or last line, so that a label stays level with what it is next to.
+    if (getVBinding() == VBIND_TOP) {
+        fixedY = mFontSizeY * 0.5f;
+    } else if (getVBinding() == VBIND_BOTTOM) {
+        fixedY = height - mFontSizeY * 0.5f;
+    } else {
+        fixedY = height * 0.5f;
+    }
+    return textScale();
+}
+
+void J2DTextBox::scaleDrawnText(Mtx m, f32 boxX, f32 boxY) const {
+    f32 fixedX, fixedY;
+    const f32 scale = drawnTextScale(fixedX, fixedY);
+    if (scale == 1.0f) {
+        return;
+    }
+    Mtx shrink;
+    MTXScale(shrink, scale, scale, 1.0f);
+    shrink[0][3] = (boxX + fixedX) * (1.0f - scale);
+    shrink[1][3] = (boxY + fixedY) * (1.0f - scale);
+    MTXConcat(m, shrink, m);
+}
+#endif
+
 J2DTextBox::J2DTextBox()
     : mFont(NULL), mCharColor(), mGradientColor(), mStringPtr(NULL), mWhiteColor(), mBlackColor() {
     initiate(NULL, NULL, 0, HBIND_LEFT, VBIND_TOP);
@@ -191,7 +255,7 @@ void J2DTextBox::private_readStream(J2DPane* p_pane, JSURandomInputStream* p_str
     mCharColor.set(p_stream->read32b());
     mGradientColor.set(p_stream->read32b());
     u8 tmp = p_stream->read8b();
-    mFlags = tmp;
+    mFlags = tmp IF_DUSK(& ~kOwnTextScale);
     mCharSpacing = p_stream->readS16();
     mLineSpacing = p_stream->readS16();
     mFontSizeX = p_stream->read16b();
@@ -403,6 +467,7 @@ void J2DTextBox::drawSelf(f32 param_0, f32 param_1, Mtx* p_mtx) {
                    mWhiteColor);
     print.setFontSize(mFontSizeX, mFontSizeY);
     MTXConcat(*p_mtx, mGlobalMtx, m);
+    IF_DUSK(scaleDrawnText(m, param_0 + mBounds.i.x, param_1 + mBounds.i.y));
 
     GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetNumIndStages(0);

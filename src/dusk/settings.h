@@ -246,6 +246,8 @@ struct UserSettings {
         ConfigVar<bool> enableMirrorMode;
         ConfigVar<bool> minimalHUD;
         ConfigVar<float> hudScale;
+        ConfigVar<float> dialogScale;  // Fork: size of the message boxes
+        ConfigVar<float> textScale;  // Fork: size of the game's own text
         // Fork: share of the original TV-safe margin the in-game HUD keeps from
         // the screen edges (1 = original, 0 = close to the edges).
         ConfigVar<float> hudMargin;

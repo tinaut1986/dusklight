@@ -70,6 +70,8 @@ UserSettings g_userSettings = {
         .enableMirrorMode {"game.enableMirrorMode", false},
         .minimalHUD {"game.minimalHUD", false},
         .hudScale {"game.hudScale", 1.0f},
+        .dialogScale {"game.dialogScale", 1.0f},
+        .textScale {"game.textScale", 1.0f},
         .hudMargin {"game.hudMargin", 1.0f},
         .buttonStyle {"game.buttonStyle", ButtonStyle::GameCube},
         .webGuide {"game.webGuide", false},
@@ -326,6 +328,8 @@ void registerSettings() {
     Register(g_userSettings.game.touchCameraYSensitivity);
     Register(g_userSettings.game.minimalHUD);
     Register(g_userSettings.game.hudScale);
+    Register(g_userSettings.game.dialogScale);
+    Register(g_userSettings.game.textScale);
     // Re-lay out the HUD at once (same path as a window resize).
     Register(g_userSettings.game.hudMargin,
         [](const float&, const float&) { dMeter2Info_onWide2D(); });

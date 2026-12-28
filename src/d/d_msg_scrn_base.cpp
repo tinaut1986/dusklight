@@ -1,4 +1,7 @@
 #include "d/dolzel.h" // IWYU pragma: keep
+#if TARGET_PC
+#include "dusk/ui_size.hpp"
+#endif
 
 #include "d/d_msg_scrn_base.h"
 #include "JSystem/J2DGraph/J2DGrafContext.h"
@@ -81,6 +84,19 @@ void dMsgScrnBase_c::presentAnims() {
 }
 #endif
 
+#if TARGET_PC
+// Before the size of the font is read from the panes.
+void dMsgScrnBase_c::applyTextScale(bool resize) {
+    for (int i = 0; i < 7; i++) {
+        for (CPaneMgr* pane : {mpTm_c[i], mpTmr_c[i]}) {
+            if (pane != NULL) {
+                static_cast<J2DTextBox*>(pane->getPanePtr())->applyTextScale(resize);
+            }
+        }
+    }
+}
+#endif
+
 void dMsgScrnBase_c::draw() {
 #if TARGET_PC
     presentAnims();
@@ -91,6 +107,22 @@ void dMsgScrnBase_c::draw() {
     J2DGrafContext* ctx = dComIfGp_getCurrentGrafPort();
 
     ctx->setup2D();
+#if TARGET_PC
+    f32 scale = 1.0f, anchorX = 0.0f, anchorY = 0.0f;
+    if (field_0x4c != 0 && mpTm_c[0] != NULL) {
+        // Towards the edge of the box that is closer to the edge of the screen.
+        scale = dusk::ui_size::dialog();
+        if (field_0x4c == kOnlyText) {
+            scale *= J2DTextBox::textScale();
+        }
+        anchorX = FB_WIDTH_BASE * 0.5f;
+        anchorY = mpTm_c[0]->getGlobalPosY();
+        if (anchorY + mpTm_c[0]->getSizeY() * 0.5f > FB_HEIGHT_BASE * 0.5f) {
+            anchorY += mpTm_c[0]->getSizeY();
+        }
+    }
+    const dusk::ui_size::ScaledPort scaled(scale, anchorX, anchorY);
+#endif
     mpScreen->draw(0.0f, 0.0f, ctx);
     drawSelf();
     ctx->setup2D();

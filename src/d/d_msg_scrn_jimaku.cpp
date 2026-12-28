@@ -130,6 +130,8 @@ dMsgScrnJimaku_c::dMsgScrnJimaku_c(u8 param_0, JKRExpHeap* i_heap) {
         }
     }
 
+    IF_DUSK(applyTextScale(false));
+    IF_DUSK(field_0x4c = kOnlyText);
     ((J2DTextBox*)mpTm_c[0]->getPanePtr())->getFontSize(mFontSize);
     mTBoxWidth = mpTm_c[0]->getSizeX();
     mTBoxHeight = mpTm_c[0]->getSizeY();

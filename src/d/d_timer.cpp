@@ -22,6 +22,9 @@
 #include "f_op/f_op_msg_mng.h"
 #include "m_Do/m_Do_lib.h"
 #include <cstring>
+#if TARGET_PC
+#include "dusk/ui_size.hpp"
+#endif
 
 #if TARGET_PC
 #include "dusk/interp/user_interface.h"
@@ -1426,12 +1429,59 @@ void dDlst_TimerScrnDraw_c::presentAnims() {
 }
 #endif
 
+#if TARGET_PC
+// Fork: the clock and the counter follow the size of the HUD, each where it is.
+void dDlst_TimerScrnDraw_c::drawScaled(J2DGrafContext* i_graf) {
+    const f32 scale = dusk::ui_size::hud();
+    CPaneMgr* const groups[2][2] = {{mpTimeParent, NULL}, {mpCowParent, mpImageParent}};
+    if (scale == 1.0f) {
+        mpScreen->draw(0.0f, 0.0f, i_graf);
+        return;
+    }
+    for (int i = 0; i < 2; i++) {
+        f32 x = 0.0f, y = 0.0f;
+        int count = 0;
+        for (CPaneMgr* pane : groups[i]) {
+            if (pane != NULL) {
+                x += pane->getGlobalPosX() + pane->getSizeX() * 0.5f;
+                y += pane->getGlobalPosY() + pane->getSizeY() * 0.5f;
+                count++;
+            }
+        }
+        if (count == 0) {
+            continue;
+        }
+        bool hidden[2] = {};
+        for (int j = 0; j < 2; j++) {
+            CPaneMgr* other = groups[1 - i][j];
+            if (other != NULL && other->getPanePtr()->isVisible()) {
+                other->getPanePtr()->hide();
+                hidden[j] = true;
+            }
+        }
+        {
+            const dusk::ui_size::ScaledPort scaled(scale, x / count, y / count);
+            mpScreen->draw(0.0f, 0.0f, i_graf);
+        }
+        for (int j = 0; j < 2; j++) {
+            if (hidden[j]) {
+                groups[1 - i][j]->getPanePtr()->show();
+            }
+        }
+    }
+}
+#endif
+
 void dDlst_TimerScrnDraw_c::draw() {
     IF_DUSK(presentAnims());
     J2DGrafContext* graf_ctx = dComIfGp_getCurrentGrafPort();
     graf_ctx->setup2D();
 
+#if TARGET_PC
+    drawScaled(graf_ctx);
+#else
     mpScreen->draw(0.0f, 0.0f, graf_ctx);
+#endif
 
     f32 temp = (f32)g_drawHIO.mMiniGame.mGetInTextAlphaFrames +
                ((f32)g_drawHIO.mMiniGame.mGetInTextWaitFrames + 60.0f);

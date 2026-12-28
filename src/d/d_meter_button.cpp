@@ -5,6 +5,9 @@
 
 #include "d/dolzel.h" // IWYU pragma: keep
 #if TARGET_PC
+#include "dusk/ui_size.hpp"
+#endif
+#if TARGET_PC
 #include "dusk/button_style.hpp"
 #endif
 
@@ -292,6 +295,22 @@ void dMeterButton_c::draw() {
 
         trans_button(i, field_0x2fc[i]);
     }
+#endif
+
+#if TARGET_PC
+    // These buttons follow the size of the HUD too, each where it is.
+    static f32 s_anchorX = FB_WIDTH_BASE * 0.5f;
+    static f32 s_anchorY = FB_HEIGHT_BASE * 0.85f;
+    CPaneMgr* const buttons[] = {mpButtonA, mpButtonB, mpButtonR, mpButtonZ, mpButton3D,
+                                 mpButtonC, mpButtonS, mpButtonX, mpButtonY};
+    for (int i = 0; i < 9; i++) {
+        if (isButtonShowBit(BUTTON_A_e + i) && buttons[i] != NULL) {
+            s_anchorX = buttons[i]->getGlobalPosX() + buttons[i]->getSizeX() * 0.5f;
+            s_anchorY = buttons[i]->getGlobalCenterPosY();
+            break;
+        }
+    }
+    const dusk::ui_size::ScaledPort scaled(dusk::ui_size::hud(), s_anchorX, s_anchorY);
 #endif
 
     mpButtonScreen->draw(0.0f, 0.0f, graf_ctx);

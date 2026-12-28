@@ -325,6 +325,16 @@ dMsgScrn3Select_c::dMsgScrn3Select_c() {
     mpScreen->search('c_t')->hide();
 #endif
 
+#if TARGET_PC
+    for (int i = 0; i < 3; i++) {
+        for (CPaneMgr* pane : {mpTmSel_c[i], mpTmrSel_c[i]}) {
+            if (pane != NULL) {
+                static_cast<J2DTextBox*>(pane->getPanePtr())->applyTextScale();
+            }
+        }
+    }
+#endif
+
     mSelMsgCol = static_cast<J2DTextBox*>(mpTmSel_c[0]->getPanePtr())->getWhite();
 
     mBaseWidth = 0.0f;

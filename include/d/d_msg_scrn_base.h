@@ -39,6 +39,7 @@ public:
     virtual void fukiPosCalc(u8) {}
 #if TARGET_PC
     virtual void presentAnims();
+    void applyTextScale(bool resize = true);
     virtual bool isSelectAnimeActive() { return false; }
 #endif
 
@@ -75,6 +76,11 @@ public:
     /* 0x44 */ COutFont_c* mpOutFont;
     /* 0x48 */ dDlst_base_c* field_0x48;
     /* 0x4C */ u32 field_0x4c;
+#if TARGET_PC
+    // The game never uses field_0x4c. Fork: the screens that game.dialogScale makes smaller say so.
+    static constexpr u32 kScalesWithDialogs = 1;
+    static constexpr u32 kOnlyText = 2;  // and there is no box, so all of it is text
+#endif
     /* 0x50 */ CharInfo_c* mCharInfoPtr;
     /* 0x54 */ JUTFont* field_0x54;
     /* 0x58 */ J2DTextBox::TFontSize mFontSize;

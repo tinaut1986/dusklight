@@ -341,6 +341,17 @@ void COutFont_c::draw(J2DTextBox* i_textbox, f32 param_1, f32 param_2, f32 param
             f32 posY = param_2 + (scale_y * mpOfs[i]->getPosY());
             f32 sizeX = scale_x * mpOfs[i]->getSizeX();
             f32 sizeY = scale_y * mpOfs[i]->getSizeY();
+#if TARGET_PC
+            if (i_textbox != NULL) {
+                // Along with the text around it (game.textScale).
+                f32 fixedX, fixedY;
+                const f32 text = i_textbox->drawnTextScale(fixedX, fixedY);
+                posX += param_3 * scale_x * (1.0f - text) * (fixedX - mpOfs[i]->getPosX());
+                posY += scale_y * (1.0f - text) * (fixedY - mpOfs[i]->getPosY());
+                sizeX *= text;
+                sizeY *= text;
+            }
+#endif
 
             if (mpPane[type] != NULL) {
                 mpPane[type]->setAlpha(mAlphaRatio * mpOfs[i]->getAlpha());

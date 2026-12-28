@@ -150,6 +150,18 @@ public:
         return (J2DTextBoxVBinding)(mFlags & 3);
     }
 
+#if TARGET_PC
+    // game.textScale. By default a text box shrinks its text as it draws it, towards the side it is
+    // aligned to. The message boxes, which place lines, icons and glows from the size of the font,
+    // call applyTextScale() instead, which changes that size once and for all.
+    static f32 textScale();
+    // With false it keeps its size, for text that whoever draws it scales as a whole.
+    void applyTextScale(bool resize = true);
+    // How the text of this box is shrunk as it is drawn; the fixed point is relative to the box.
+    f32 drawnTextScale(f32& fixedX, f32& fixedY) const;
+    void scaleDrawnText(Mtx m, f32 boxX, f32 boxY) const;
+#endif
+
     J2DTextBoxHBinding getHBinding() const {
         return (J2DTextBoxHBinding)((mFlags >> 2) & 3);
     }
