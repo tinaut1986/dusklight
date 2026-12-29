@@ -298,19 +298,20 @@ void applyToMeter(J2DScreen* screen) {
     // with these Wii discs, to suit their own layout (see drawButtonXY and presentButtonA/B).
     const bool wii = version::isLessThanWiiJpn();
     applyWires(screen, kWireDiamond, 8.0f + kMeterShiftX, 6.0f);
+    // The texts of A, X and Y are level with their button and end just before its ring.
     moveTo(screen, MULTI_CHAR('abtn_n'), 8.0f, 35.0f);
-    moveTo(screen, MULTI_CHAR('a_text_n'), -15.0f, wii ? 21.0f : 27.0f);
+    moveTo(screen, MULTI_CHAR('a_text_n'), -20.5f, wii ? 21.0f : 27.0f);
     // The HUD code adds (-2.2, -1.3) to this one.
     moveTo(screen, MULTI_CHAR('bbtn_n'), 39.2f, 7.3f);
     moveTo(screen, MULTI_CHAR('item_b_n'), 34.0f, 5.0f);
     // Below B: between X and B there is no room for the text.
-    moveTo(screen, MULTI_CHAR('b_text_n'), 78.0f, wii ? 20.0f : 24.0f);
+    moveTo(screen, MULTI_CHAR('b_text_n'), 80.0f, wii ? 17.0f : 21.0f);
     moveTo(screen, MULTI_CHAR('xbtn_n'), -21.0f, 6.0f);
     moveTo(screen, MULTI_CHAR('item_x_n'), -43.0f, 22.0f, 0.8f);
-    moveTo(screen, MULTI_CHAR('x_text_n'), wii ? -61.0f : -63.0f, wii ? -19.0f : 19.0f);
+    moveTo(screen, MULTI_CHAR('x_text_n'), wii ? -64.5f : -66.5f, wii ? -33.0f : 5.0f);
     moveTo(screen, MULTI_CHAR('ybtn_n'), 8.0f, -23.0f);
     moveTo(screen, MULTI_CHAR('item_y_n'), -13.0f, -33.0f, 0.83f);
-    moveTo(screen, MULTI_CHAR('y_text_n'), -12.0f, -21.0f);
+    moveTo(screen, MULTI_CHAR('y_text_n'), -17.5f, -24.5f);
     moveTo(screen, MULTI_CHAR('zbtn_n'), 60.0f, -32.0f);
     moveTo(screen, MULTI_CHAR('midona_n'), 57.0f, -53.0f);
     moveTo(screen, MULTI_CHAR('z_text_n'), 44.0f, -38.0f);
